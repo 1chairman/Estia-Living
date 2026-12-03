@@ -100,7 +100,7 @@ a { color: inherit; }
 .nav {
   max-width: var(--maxw); margin: 0 auto;
   padding: 1rem 2rem;
-  display: flex; align-items: center; gap: 1.4rem;
+  display: flex; align-items: center; gap: 1.1rem;
 }
 
 .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; flex-shrink: 0; }
@@ -114,7 +114,7 @@ a { color: inherit; }
   display: inline-flex; align-items: center; gap: 0.3rem;
   font-size: 0.82rem; font-weight: 400; letter-spacing: 0.02em;
   color: var(--mid); text-decoration: none; white-space: nowrap;
-  padding: 0.5rem 0.75rem; border-radius: 6px;
+  padding: 0.5rem 0.5rem; border-radius: 6px;
   transition: color .2s, background .2s;
 }
 .nav-link:hover { color: var(--terracotta); }
@@ -279,7 +279,7 @@ a { color: inherit; }
 /* ============================================================
    RESPONSIVE
    ============================================================ */
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .nav-links, .nav-divider, .socials { display: none; }
   .nav-side { margin-left: auto; }
   .hamburger { display: flex; }
@@ -484,7 +484,9 @@ a.info-row:hover { color: var(--terracotta); }
 .hero-duo { position: relative; }
 .hero-duo .duo-back { width: 80%; box-shadow: 0 28px 60px -28px rgba(30,26,20,0.24); }
 .hero-duo .duo-front { position: absolute; right: 0; bottom: 0; width: 52%; border: 6px solid var(--white); box-shadow: 0 24px 50px -18px rgba(30,26,20,0.42); }
-.intro-prose { max-width: 70ch; }
+.intro-split { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 2rem 4.5rem; align-items: start; }
+.intro-prose { max-width: none; }
+@media (max-width: 860px) { .intro-split { grid-template-columns: 1fr; gap: 1.2rem; } }
 
 /* ── Faint circles in the background (hero + CTA band), from "Ροή" ── */
 .hero > .wrap, .cta-band > .wrap { position: relative; z-index: 1; }

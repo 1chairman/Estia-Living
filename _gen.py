@@ -339,8 +339,11 @@ def body_home(lang):
 
     return (H +
      '  <section class="section tight cream">\n    <div class="wrap">\n      <div class="stats">\n' + stats_html + '      </div>\n    </div>\n  </section>\n\n'
-     '  <section class="section warm">\n    <div class="wrap">\n' + sechead(intro_eye, intro_h) +
-     '      <div class="prose intro-prose reveal">' + intro_p + '</div>\n    </div>\n  </section>\n\n'
+     '  <section class="section warm">\n    <div class="wrap">\n'
+     '      <div class="intro-split">\n'
+     '        <div class="intro-head reveal"><p class="eyebrow">' + intro_eye + '</p><h2 class="h-lg">' + intro_h + '</h2></div>\n'
+     '        <div class="prose intro-prose reveal">' + intro_p + '</div>\n'
+     '      </div>\n    </div>\n  </section>\n\n'
      '  <section class="section">\n    <div class="wrap">\n      <div class="split">\n'
      '        <div class="split-text reveal">\n          <p class="eyebrow">' + mission_eye + '</p>\n'
      '          <h2 class="h-lg">' + mission_h + '</h2>\n'
