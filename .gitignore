@@ -3,3 +3,5 @@
 .DS_Store
 Claude outputs/
 estia-platform/
+
+__pycache__/

@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 # ΕΣΤΙΑ v2 — bilingual generator (EL -> v2/ , EN -> v2/en/)
-import os, urllib.parse
+import os, sys, urllib.parse
 ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+import _content   # content layer: keeps Διαχείριση edits across redesigns
 
 # ============================================================ SVG ICONS
 def svg(inner, sw="1.8", cls=""):
@@ -268,7 +270,7 @@ def body_home(lang):
                    ('Βιωσιμότητα','Οι άνθρωποι σε κάθε σπίτι ταιριάζουν μεταξύ τους. Αυτό είναι που κάνει μια κοινότητα να δουλεύει.')]
         cta = ('Θέλετε να μάθετε περισσότερα;','Αφήστε τα στοιχεία σας και θα επικοινωνήσουμε μαζί σας για να σας εξηγήσουμε αναλυτικά το μοντέλο, το κόστος και τις διαθέσιμες θέσεις.',
                '<a href="contact.html" class="btn btn-primary">Επικοινωνήστε μαζί μας</a> <a href="membership.html" class="btn btn-ghost">Δείτε πώς γίνεστε μέλος</a>')
-        mvis = ('Φωτογραφία','στιγμή κοινότητας / παρέα')
+        mvis = ('Κάτοικοι της ΕΣΤΙΑ στον κήπο της κοινότητας','')
     else:
         H = hero('Co-Living · Athens',
             'After 60,<br><em>life blossoms.</em>',
@@ -295,7 +297,7 @@ def body_home(lang):
                    ('Sustainability','The people in each home genuinely fit together. That is what makes a community work.')]
         cta = ('Want to learn more?','Leave your details and we will get in touch to walk you through the model, the cost and the available places.',
                '<a href="contact.html" class="btn btn-primary">Get in touch</a> <a href="membership.html" class="btn btn-ghost">See how to join</a>')
-        mvis = ('Photo','a moment of community / company')
+        mvis = ('ESTIA residents in the community garden','')
 
     stats_html = ""
     for num, lab in stats:
@@ -313,7 +315,7 @@ def body_home(lang):
      '        <div class="split-text reveal">\n          <p class="eyebrow">' + mission_eye + '</p>\n'
      '          <h2 class="h-lg">' + mission_h + '</h2>\n'
      '          <div class="prose" style="margin-top:1.5rem;">' + mission_p + '</div>\n        </div>\n'
-     '        <div class="split-visual reveal">' + imgtag('images/common-building-1.jpg', mvis[0], lang) + '</div>\n'
+     '        <div class="split-visual reveal">' + imgtag('images/community-life.jpg', mvis[0], lang) + '</div>\n'
      '      </div>\n    </div>\n  </section>\n\n'
      '  <section class="section warm">\n    <div class="wrap">\n' + sechead(serv_eye, serv_h) +
      '      <div class="cards">\n' + serv_html + '      </div>\n    </div>\n  </section>\n\n'
@@ -378,11 +380,36 @@ def body_cohousing(lang):
             '        <div class="split-visual reveal">' + (imgtag(im, vl, lang, imcls) if im else ph(vl, vs, "tall")) + '</div>\n'
             '      </div>\n    </div>\n  </section>\n\n')
 
-    gal_imgs = ['images/υπνοδωμάτιο 1.jpg','images/μπάνιο 1.jpg','images/garden-1.jpg','images/common-building-1.jpg','images/κοινόχρηστος κτηρίου 3.jpg','images/building-exterior.jpg']
-    gallery = '      <div class="gallery">\n'
-    for gi in gal_imgs:
-        gallery += '        ' + imgtag(gi, 'ΕΣΤΙΑ', lang) + '\n'
-    gallery += '      </div>\n'
+    # Δύο ομάδες: τι βλέπετε μέσα στο διαμέρισμα, και τι έξω από αυτό.
+    # Η τελευταία εικόνα κάθε ομάδας πιάνει όλο το πλάτος (βλ. .gallery στο CSS).
+    GAL_IN = [
+      ('images/υπνοδωμάτιο 1.jpg', 'Ιδιωτικό υπνοδωμάτιο', 'A private bedroom'),
+      ('images/bedroom-1.jpg', 'Υπνοδωμάτιο με γραφείο και ντουλάπες', 'Bedroom with a study and wardrobes'),
+      ('images/δωμάτιο 2.jpg', 'Υπνοδωμάτιο με έξοδο στον κήπο', 'Bedroom opening onto the garden'),
+      ('images/μπάνιο 1.jpg', 'Ιδιωτικό μπάνιο με προσβασιμότητα', 'A private, accessible bathroom'),
+      ('images/shared-suite-1.jpg', 'Κοινό σαλόνι και κουζίνα δύο σουιτών', 'Lounge and kitchen shared by two suites'),
+      ('images/κοινόχρηστος δωματίων 2.jpg', 'Κοινόχρηστος χώρος διαμερίσματος', 'The apartment\u2019s shared living space'),
+      ('images/κοινόχρηστος δωματίων 4.jpg', 'Κοινόχρηστος χώρος σε φωτεινή παλέτα', 'A shared space in a lighter palette'),
+    ]
+    GAL_OUT = [
+      ('images/common-building-2.jpg', 'Σαλόνι υποδοχής του κτιρίου', 'The building\u2019s lounge'),
+      ('images/κοινόχρηστος κτηρίου 3.jpg', 'Κοινόχρηστος χώρος του κτιρίου', 'A shared area of the building'),
+      ('images/common-building-1.jpg', 'Κοινόχρηστο κτίριο', 'The common building'),
+      ('images/garden-1.jpg', 'Ο κήπος', 'The garden'),
+      ('images/garden-2.jpg', 'Κήπος με λεβάντα και νερό', 'Garden with lavender and water'),
+      ('images/building-exterior.jpg', 'Το κτίριο απ\u2019 έξω', 'The building from outside'),
+      ('images/building-exterior-2.jpg', 'Η όψη του κτιρίου από τον δρόμο', 'The building seen from the street'),
+    ]
+    gi_h1 = 'Μέσα στο διαμέρισμα' if EL else 'Inside the apartment'
+    gi_h2 = 'Οι κοινόχρηστοι χώροι και ο περίγυρος' if EL else 'Shared spaces and surroundings'
+
+    def gal_block(title, imgs):
+        out = '      <h3 class="gal-head reveal">' + title + '</h3>\n      <div class="gallery">\n'
+        for src, a_el, a_en in imgs:
+            out += '        ' + imgtag(src, a_el if EL else a_en, lang) + '\n'
+        return out + '      </div>\n'
+
+    gallery = gal_block(gi_h1, GAL_IN) + gal_block(gi_h2, GAL_OUT)
 
     return (H + block(priv) + block(shared, warm=True, reverse=True) +
      '  <section class="section">\n    <div class="wrap">\n' + sechead(gal_eye, gal_h, gal_lead) + gallery +
@@ -787,8 +814,8 @@ def body_news(lang):
         note = 'Our first news is coming soon. [Company announcements to be added.]'
     return ('  <section class="section" style="padding-top:4rem;">\n    <div class="wrap">\n' +
      sechead(eye, h, lead, size="h-xl") +
-     '      <div class="posts">\n' + post_cards(lang, kind, meta, titles) + '      </div>\n'
-     '      <div class="callout reveal" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
+     '      <div class="posts" data-list="news">\n' + post_cards(lang, kind, meta, titles) + '      </div>\n'
+     '      <div class="callout reveal" data-empty="news" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
      '    </div>\n  </section>\n\n')
 
 def body_blog(lang):
@@ -809,8 +836,8 @@ def body_blog(lang):
         note = 'Here we will post the articles from our Facebook page, along with new ones. [Articles to be added.]'
     return ('  <section class="section" style="padding-top:4rem;">\n    <div class="wrap">\n' +
      sechead(eye, h, lead, size="h-xl") +
-     '      <div class="posts">\n' + post_cards(lang, kind, meta, titles) + '      </div>\n'
-     '      <div class="callout reveal" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
+     '      <div class="posts" data-list="blog">\n' + post_cards(lang, kind, meta, titles) + '      </div>\n'
+     '      <div class="callout reveal" data-empty="blog" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
      '    </div>\n  </section>\n\n')
 
 def interest_options(lang, expats=False):
@@ -1018,6 +1045,57 @@ def body_research(lang):
      '  <section class="section warm">\n    <div class="wrap">\n' + sechead(s2e, s2h) +
      '      <div class="ref-list">\n' + refs_html + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta))
 
+# ======================================================= ARTICLE TEMPLATE
+# One template per language, written into news/ and blog/ so the relative
+# paths are right. The Διαχείριση fills the data-a slots and saves the
+# result as news/<slug>.html — the design stays here, the words stay there.
+def article_head(lang, p, kind):
+    U = UI[lang]
+    return ('<!DOCTYPE html>\n<html lang="' + lang + '">\n\n<head>\n'
+    '  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+    '  <title data-a="title-tag">' + U['brand'] + '</title>\n'
+    '  <meta name="description" content="" data-a="desc">\n'
+    '  <link rel="canonical" href="https://estia.live/" data-a="canonical">\n'
+    '  <meta property="og:type" content="article">\n'
+    '  <meta property="og:title" content="" data-a="og-title">\n'
+    '  <meta property="og:description" content="" data-a="og-desc">\n'
+    '  <meta property="og:image" content="" data-a="og-image">\n'
+    '  <meta property="og:url" content="" data-a="og-url">\n'
+    '  <meta name="twitter:card" content="summary_large_image">\n'
+    '  <meta name="robots" content="index, follow" data-a="robots">\n'
+    '  <link rel="icon" href="' + p + 'logo.svg" type="image/svg+xml">\n'
+    '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    '  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">\n'
+    '  <link rel="stylesheet" href="' + p + 'styles.css?v=5">\n</head>\n\n<body>\n')
+
+
+def article_template(lang, kind):
+    """kind: 'news' | 'blog'. p is '../' (EL) or '../../' (EN)."""
+    p = '../' if lang == 'el' else '../../'
+    U = UI[lang]
+    back = U['news'] if kind == 'news' else U['blog']
+    all_label = ('Όλα τα νέα' if kind == 'news' else 'Όλα τα άρθρα') if lang == 'el' \
+                else ('All news' if kind == 'news' else 'All articles')
+    active = 'updates'
+    html = article_head(lang, p, kind)
+    html += nav(lang, p, active, kind)
+    html += ('  <section class="section" style="padding-top:4rem;">\n'
+             '    <div class="wrap" style="max-width:820px;">\n'
+             '      <div class="sec-head reveal">\n'
+             '        <p class="eyebrow" data-a="kicker">' + back + '</p>\n'
+             '        <h1 class="h-xl" data-a="headline"></h1>\n'
+             '        <p class="lead" data-a="dateline"></p>\n'
+             '      </div>\n'
+             '      <div class="article-hero reveal" data-a="hero"></div>\n'
+             '      <div class="prose reveal" data-a="body"></div>\n'
+             '      <div class="article-files reveal" data-a="files"></div>\n'
+             '      <p style="margin-top:3rem;"><a href="' + p + kind + '.html" class="btn btn-ghost">&larr; '
+             + all_label + '</a></p>\n'
+             '    </div>\n  </section>\n\n')
+    html += footer(lang, p)
+    return html
+
+
 # ============================================================ PAGE REGISTRY
 PAGES = [
  ('index.html','home','', body_home,
@@ -1062,7 +1140,19 @@ PAGES = [
 ]
 
 # ============================================================ BUILD
+# Every page is generated, then marked with data-t keys, then refilled from
+# content.json. That last step is what makes a redesign safe: whatever was
+# written through the Διαχείριση survives, because it is applied AFTER the
+# new design is built.
 def build():
+    content = _content.load()
+    design = {'version': 1,
+              'pages': [n for n, _a, _s, _b, _m in PAGES],
+              'text': {'el': {}, 'en': {}},
+              'images': {'el': {}, 'en': {}},
+              'kind': {},
+              'lists': {'el': {}, 'en': {}},
+              'meta': {'el': {}, 'en': {}}}
     for lang in ('el', 'en'):
         p = '' if lang == 'el' else '../'
         outdir = ROOT if lang == 'el' else os.path.join(ROOT, 'en')
@@ -1070,11 +1160,40 @@ def build():
         for name, active, sub, builder, meta in PAGES:
             CURRENT[0] = name
             title, desc = meta[lang]
+            page = name[:-5]
             html = head(lang, p, title, desc) + nav(lang, p, active, sub) + builder(lang) + footer(lang, p)
+            html = _content.annotate(html, page)
+
+            # record the design's own copy, so the Διαχείριση can offer
+            # "επαναφορά στο αρχικό" and show ΕΛ/EN side by side
+            for k, v in _content.extract(html).items():
+                if isinstance(v, dict) and 'src' in v:
+                    src = v['src'][3:] if v['src'].startswith('../') else v['src']
+                    design['images'][lang][k] = {'src': src, 'alt': v.get('alt', '')}
+                else:
+                    design['text'][lang][k] = v
+            for k, kind in _content.kinds(html).items():
+                design['kind'][k] = kind
+            for k, inner in _content.lists(html).items():
+                design['lists'][lang][k] = inner
+            design['meta'][lang][page] = {'title': title, 'desc': desc}
+
+            html = _content.refill(html, _content.values_for(content, lang, p))
             with open(os.path.join(outdir, name), 'w', encoding='utf-8') as f:
                 f.write(html)
             print('wrote', lang, name, len(html))
+    for lang in ('el', 'en'):
+        for kind in ('news', 'blog'):
+            d = os.path.join(ROOT, kind) if lang == 'el' else os.path.join(ROOT, 'en', kind)
+            os.makedirs(d, exist_ok=True)
+            CURRENT[0] = kind + '.html'
+            with open(os.path.join(d, '_template.html'), 'w', encoding='utf-8') as f:
+                f.write(article_template(lang, kind))
+            print('wrote', lang, kind + '/_template.html')
+    _content.save_design(design)
+    print('wrote design.json  (%d keys x2 languages)' % len(design['text']['el']))
     print('DONE')
+
 
 if __name__ == '__main__':
     build()

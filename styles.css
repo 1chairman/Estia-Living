@@ -502,3 +502,25 @@ a.info-row:hover { color: var(--terracotta); }
 }
 @media (prefers-reduced-motion: reduce) { .hero::after { animation: none !important; } }
 @media (max-width: 760px) { .hero::after { width: 440px; height: 440px; right: -140px; opacity: 0.85; } }
+
+/* ── σελίδες άρθρων (Νέα / Blog) ────────────────────────────────────── */
+.article-hero { margin: 2.5rem 0; border-radius: var(--radius); overflow: hidden; }
+.article-hero:empty { display: none; }
+.article-hero img, .prose img { width: 100%; height: auto; display: block; border-radius: var(--radius); }
+.prose figure { margin: 2rem 0; }
+.prose figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; text-align: center; }
+.prose .embed { position: relative; width: 100%; aspect-ratio: 16/9; margin: 2rem 0; }
+.prose .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: var(--radius); }
+.article-files:empty { display: none; }
+.article-files { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.article-files a { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; }
+.post-pin { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); border: 1px solid var(--terracotta); border-radius: 999px; padding: 0.15rem 0.6rem; margin-left: 0.5rem; }
+
+/* ── Γκαλερί χώρων: δύο ομάδες, με την τελευταία εικόνα σε πλήρες πλάτος ── */
+.gal-head { font-size: 1.05rem; letter-spacing: 0.02em; color: var(--muted); font-weight: 600;
+  margin: 3rem 0 -1.5rem; }
+.gallery > :last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+.gallery > :last-child:nth-child(3n + 1).ph-img { aspect-ratio: 21 / 9; }
+@media (max-width: 860px) {
+  .gallery > :last-child:nth-child(3n + 1).ph-img { aspect-ratio: 4 / 3; }
+}

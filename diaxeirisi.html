@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="el">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Τίποτα δεν φορτώνεται από αλλού, και η μόνη διεύθυνση με την οποία
+       μιλάει το εργαλείο είναι το api.github.com. -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    script-src 'unsafe-inline';
+    style-src 'unsafe-inline' https://fonts.googleapis.com;
+    img-src 'self' data: blob: https://estia.live https://*.githubusercontent.com;
+    font-src 'self' data: https://fonts.gstatic.com;
+    connect-src https://api.github.com https://estia.live 'self';
+    frame-src blob:;
+    form-action 'none';
+    base-uri 'none';
+    object-src 'none'">
+  <title>Διαχείριση — ΕΣΤΙΑ</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <style>
+/* ══════════════════════════════════════════════════════════════════════
+   ΕΣΤΙΑ — Διαχείριση. Ένα αρχείο, καμία εξωτερική βιβλιοθήκη.
+   Τα χρώματα ακολουθούν το site, ώστε να μη μοιάζει με ξένο εργαλείο.
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --terracotta: #C4673A; --terra-dark: #A8512C; --olive: #6B7355;
+  --cream: #F7F3EC;      --white: #FFFDFA;     --deep: #231D16;
+  --ink: #2E2720;        --muted: #6E6256;     --border: #E2D8C9;
+  --border-soft: #EFE7DA;--ok: #3F7A4B;        --warn: #B4531F;  --bad: #A3302A;
+  --radius: 14px;        --shadow: 0 10px 34px rgba(35,29,22,.08);
+  --tap: 52px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font: 400 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color: var(--ink); background: var(--cream);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { line-height: 1.22; color: var(--deep); font-weight: 650; }
+h1 { font-size: 1.55rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.08rem; } h4 { font-size: .98rem; }
+a { color: var(--terra-dark); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+.tiny { font-size: .8rem; }
+.center { text-align: center; }
+.hide { display: none !important; }
+.nowrap { white-space: nowrap; }
+.spacer { height: 18px; }
+
+/* ── top bar ─────────────────────────────────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 40; background: var(--white);
+  border-bottom: 1px solid var(--border); padding: 10px 0;
+  padding-top: calc(10px + env(safe-area-inset-top));
+}
+.topbar .row { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; color: var(--deep); font-size: 1.04rem; }
+.brand img { height: 26px; width: auto; }
+.topbar .grow { flex: 1; }
+.backbtn {
+  min-height: 40px; display: none; align-items: center; gap: 6px;
+  background: none; border: 0; font: inherit; font-size: .95rem; color: var(--terra-dark);
+  cursor: pointer; padding: 0 4px;
+}
+.backbtn.on { display: inline-flex; }
+
+/* ── buttons ─────────────────────────────────────────────────────────── */
+.btn {
+  min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 20px; border-radius: 11px; border: 1px solid transparent;
+  font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; text-decoration: none;
+  transition: background .15s, border-color .15s, transform .08s;
+}
+.btn:active { transform: scale(.985); }
+.btn.primary { background: var(--terracotta); color: #fff; }
+.btn.primary:hover { background: var(--terra-dark); }
+.btn.ghost { background: var(--white); border-color: var(--border); color: var(--ink); }
+.btn.ghost:hover { border-color: var(--terracotta); color: var(--terra-dark); }
+.btn.quiet { background: none; border: 0; color: var(--muted); text-decoration: underline; min-height: 40px; padding: 0 6px; }
+.btn.danger { background: var(--white); border-color: #E7C4C1; color: var(--bad); }
+.btn.sm { min-height: 40px; font-size: .9rem; padding: 0 14px; border-radius: 9px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── cards ───────────────────────────────────────────────────────────── */
+.card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; margin-bottom: 14px;
+}
+.card.flat { box-shadow: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+.tile {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  display: flex; flex-direction: column; gap: 7px; min-height: 124px;
+  transition: border-color .15s, transform .1s, box-shadow .15s;
+}
+.tile:hover { border-color: var(--terracotta); box-shadow: var(--shadow); }
+.tile:active { transform: scale(.99); }
+.tile .t { font-weight: 680; font-size: 1.1rem; color: var(--deep); }
+.tile .d { font-size: .9rem; color: var(--muted); line-height: 1.45; flex: 1; }
+.tile .s { font-size: .84rem; color: var(--olive); font-weight: 600; }
+.tile .s.attention { color: var(--warn); }
+
+/* ── collapsible sections: nothing is open to begin with ─────────────── */
+details.sec { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+details.sec > summary {
+  list-style: none; cursor: pointer; padding: 15px 18px; min-height: var(--tap);
+  display: flex; align-items: center; gap: 12px; font-weight: 620;
+}
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::after { content: '⌄'; margin-left: auto; font-size: 1.3rem; line-height: 1; color: var(--muted); transition: transform .2s; }
+details.sec[open] > summary::after { transform: rotate(180deg); }
+details.sec > summary .now { font-weight: 400; color: var(--muted); font-size: .9rem; }
+details.sec > .inner { padding: 4px 18px 18px; border-top: 1px solid var(--border-soft); }
+
+/* ── fields ──────────────────────────────────────────────────────────── */
+.field { margin-bottom: 15px; }
+.field > label { display: block; font-weight: 620; font-size: .95rem; margin-bottom: 5px; color: var(--deep); }
+.field .hint { font-size: .84rem; color: var(--muted); margin-bottom: 7px; }
+input[type=text], input[type=url], input[type=date], input[type=time], input[type=number],
+input[type=password], select, textarea {
+  width: 100%; min-height: var(--tap); padding: 12px 14px; font: inherit;
+  border: 1px solid var(--border); border-radius: 11px; background: var(--white); color: var(--ink);
+}
+textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+input:focus, select:focus, textarea:focus, .btn:focus-visible, summary:focus-visible, .tile:focus-visible {
+  outline: 3px solid rgba(196,103,58,.45); outline-offset: 2px;
+}
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+.chk { display: flex; align-items: center; gap: 10px; min-height: var(--tap); cursor: pointer; }
+.chk input { width: 22px; height: 22px; flex: none; }
+
+/* ── bilingual pair ──────────────────────────────────────────────────── */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 680px) { .pair { grid-template-columns: 1fr; } }
+.pair .lang { font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.needs-tr { color: var(--warn); }
+
+/* ── badges / notes ──────────────────────────────────────────────────── */
+.badge { display: inline-block; font-size: .76rem; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.badge.live { color: var(--ok); border-color: #BFD9C4; }
+.badge.draft { color: var(--muted); }
+.badge.plan { color: var(--warn); border-color: #E8CDB4; }
+.badge.pin { color: var(--terra-dark); border-color: #E8C9B8; }
+.note { border-radius: 11px; padding: 13px 15px; font-size: .92rem; line-height: 1.5; margin: 12px 0; }
+.note.info { background: #F2F5F0; border: 1px solid #DCE4D6; }
+.note.warn { background: #FCF3EA; border: 1px solid #EFD9C2; color: #7A3E12; }
+.note.bad  { background: #FBEDEC; border: 1px solid #EDCFCD; color: #7E2420; }
+
+/* ── list rows ───────────────────────────────────────────────────────── */
+.row-item { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border-soft); }
+.row-item:last-child { border-bottom: 0; }
+.row-item .main { flex: 1; min-width: 0; }
+.row-item .main .ttl { font-weight: 620; color: var(--deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-item .main .sub { font-size: .85rem; color: var(--muted); }
+.row-item .acts { display: flex; gap: 6px; flex: none; }
+.thumb { width: 56px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--border-soft); flex: none; }
+
+/* ── search ──────────────────────────────────────────────────────────── */
+.search { position: relative; margin: 16px 0; }
+.search input { padding-left: 42px; }
+.search .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.results { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); margin-top: -4px; overflow: hidden; }
+.results button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border-soft); font: inherit; padding: 13px 16px; cursor: pointer; min-height: var(--tap); }
+.results button:last-child { border-bottom: 0; }
+.results button:hover { background: var(--cream); }
+.results .where { font-size: .8rem; color: var(--muted); }
+
+/* ── publish bar ─────────────────────────────────────────────────────── */
+.pubbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--white);
+  border-top: 1px solid var(--border); box-shadow: 0 -6px 24px rgba(35,29,22,.08);
+  padding: 11px 0; padding-bottom: calc(11px + env(safe-area-inset-bottom));
+}
+.pubbar .row { display: flex; align-items: center; gap: 11px; }
+.pubbar .count { flex: 1; font-size: .93rem; line-height: 1.3; min-width: 0; }
+.pubbar .count b { color: var(--deep); }
+@media (max-width: 520px) {
+  .pubbar .row { flex-wrap: wrap; }
+  .pubbar .count { flex-basis: 100%; }
+  .pubbar .btn { flex: 1; }
+}
+
+/* ── toast / undo ────────────────────────────────────────────────────── */
+.toasts { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { pointer-events: auto; background: var(--deep); color: #F7F3EC; border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; gap: 14px; max-width: 520px; width: 100%; box-shadow: var(--shadow); font-size: .95rem; }
+.toast button { background: none; border: 1px solid rgba(255,255,255,.4); color: #fff; font: inherit; font-weight: 600; border-radius: 9px; padding: 7px 13px; cursor: pointer; min-height: 38px; flex: none; }
+.toast.ok { background: #2F5C38; } .toast.bad { background: #7E2420; }
+
+/* ── modal ───────────────────────────────────────────────────────────── */
+.modal { position: fixed; inset: 0; z-index: 70; background: rgba(35,29,22,.5); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+@media (min-width: 600px) { .modal { align-items: center; padding: 20px; } }
+.modal .box { background: var(--cream); border-radius: 18px 18px 0 0; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 600px) { .modal .box { border-radius: 18px; } }
+.modal .box h2 { margin-bottom: 4px; }
+.modal .foot { display: flex; gap: 10px; margin-top: 18px; }
+.modal .foot .btn { flex: 1; }
+
+/* ── preview frame (Κείμενα) ─────────────────────────────────────────── */
+.frame-wrap { position: relative; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--white); height: 68vh; min-height: 400px; }
+.frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+.frame-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.frame-bar select { width: auto; min-width: 190px; }
+
+/* ── article editor bits ─────────────────────────────────────────────── */
+.blocks { display: flex; flex-direction: column; gap: 10px; }
+.block { border: 1px solid var(--border); border-radius: 11px; padding: 13px; background: var(--white); }
+.block .bh { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.block .bh .k { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; flex: 1; }
+.imgpick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.imgpick img { width: 108px; height: 76px; object-fit: cover; border-radius: 9px; border: 1px solid var(--border); }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 11px; }
+.gal .it { border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--white); }
+.gal .it img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+.gal .it .c { padding: 9px; display: flex; gap: 5px; flex-wrap: wrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+
+<body>
+<script>
+/* Αν κάποιος προσπαθήσει να φορτώσει τη Διαχείριση μέσα σε ξένη σελίδα,
+   φεύγουμε αμέσως: το κλειδί δεν εκτίθεται ποτέ σε ξένο πλαίσιο. */
+(function () {
+  try { if (window.top !== window.self) { window.top.location = window.self.location; } }
+  catch (e) { document.documentElement.innerHTML =
+    '<p style="font:17px system-ui;padding:24px">Η Διαχείριση δεν ανοίγει μέσα σε άλλη σελίδα. '
+    + 'Ανοίξτε την απευθείας στο <b>estia.live/diaxeirisi.html</b>.</p>'; throw new Error('framed'); }
+})();
+</script>
+<header class="topbar">
+  <div class="wrap row">
+    <button class="backbtn" id="back" type="button">&larr; Πίσω</button>
+    <span class="brand"><img src="logo.svg" alt=""> Διαχείριση</span>
+    <span class="grow"></span>
+    <button class="btn ghost sm" id="whoami" type="button" hidden>Λογαριασμός</button>
+  </div>
+</header>
+
+<main class="wrap" id="screen" style="padding-top:18px"></main>
+
+<div class="pubbar" id="pubbar" hidden>
+  <div class="wrap row">
+    <div class="count" id="pubcount"></div>
+    <button class="btn ghost sm" id="undoall" type="button">Αναίρεση όλων</button>
+    <button class="btn primary" id="publish" type="button">Δημοσίευση στο site</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div id="modals"></div>
+<script>
+/* ── ο κοινός πυρήνας: ίδια λογική με το _content.py ── */
+const CORE = (function () {
+/* ═══════════════════════════════════════════════════════════════════════
+   ΠΥΡΗΝΑΣ — ίδια λογική με το _content.py, σε JavaScript.
+
+   Γιατί όχι DOMParser για την εγγραφή: το outerHTML ξαναγράφει όλο το
+   αρχείο (εισαγωγικά, self-closing tags, κενά), που σημαίνει τεράστιες
+   διαφορές σε κάθε δημοσίευση και σπασμένα SVG. Εδώ αλλάζουμε ΜΟΝΟ τους
+   χαρακτήρες μέσα στα σημαδεμένα στοιχεία.
+   ═══════════════════════════════════════════════════════════════════════ */
+'use strict';
+
+const VOID = new Set(['area','base','br','col','embed','hr','img','input','link',
+  'meta','param','source','track','wbr','path','circle','rect','line','polyline',
+  'polygon','ellipse','use','stop']);
+const RAWTEXT = new Set(['script','style','textarea','pre']);
+const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
+
+/* ── parse: tree of {tag, attrs, o0, o1, c0, c1, kids, parent} ───────── */
+function parse(html) {
+  const skip = [];
+  for (const m of html.matchAll(/<!--[\s\S]*?-->/g)) skip.push([m.index, m.index + m[0].length]);
+  const inSkip = i => skip.some(([a, b]) => i >= a && i < b);
+
+  const root = { tag: '#root', attrs: '', o0: 0, o1: 0, c0: 0, c1: 0, kids: [], parent: null };
+  const stack = [root];
+  let rawUntil = null;
+  TAG_RE.lastIndex = 0;
+  let m;
+  while ((m = TAG_RE.exec(html)) !== null) {
+    if (inSkip(m.index)) continue;
+    const closing = m[1] === '/', tag = m[2].toLowerCase(), attrs = m[3], selfClose = m[4] === '/';
+    if (rawUntil) {
+      if (closing && tag === rawUntil) {
+        rawUntil = null;
+        const n = stack.pop();
+        n.c0 = m.index; n.c1 = m.index + m[0].length;
+      }
+      continue;
+    }
+    if (closing) {
+      for (let i = stack.length - 1; i > 0; i--) {
+        if (stack[i].tag === tag) {
+          stack.length = i + 1;
+          const n = stack.pop();
+          n.c0 = m.index; n.c1 = m.index + m[0].length;
+          break;
+        }
+      }
+      continue;
+    }
+    const n = { tag, attrs, o0: m.index, o1: m.index + m[0].length,
+                c0: 0, c1: 0, kids: [], parent: stack[stack.length - 1] };
+    n.c0 = n.c1 = n.o1;
+    stack[stack.length - 1].kids.push(n);
+    if (!selfClose && !VOID.has(tag)) {
+      stack.push(n);
+      if (RAWTEXT.has(tag)) rawUntil = tag;
+    }
+  }
+  return root;
+}
+
+function* walk(n) { for (const k of n.kids) { yield k; yield* walk(k); } }
+
+const attrOf = (n, name) => {
+  const m = n.attrs.match(new RegExp('\\b' + name + '\\s*=\\s*"([^"]*)"'));
+  return m ? m[1] : null;
+};
+const innerOf = (n, html) => html.slice(n.o1, n.c0);
+
+/* ── sanitizer: allowlist. Anything else becomes visible text. ───────── */
+const ALLOWED = {
+  t: new Set(['em','strong','b','i','br','span','small','sup','sub']),
+  h: new Set(['em','strong','b','i','br','span','small','sup','sub','a']),
+  l: new Set(['em','strong','b','i','br','span','small','sup','sub','a'])
+};
+/* Only < and > are escaped. Those are what create a tag; & only affects
+   entity spelling, and leaving it alone keeps "Υγεία & Ευεξία" intact and
+   makes escaping idempotent. */
+const escText = s => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escAttr = s => escText(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* ── the untouchable shell: icons and specially styled fragments ─────── */
+const SHELL = '(?:<svg\\b[\\s\\S]*?<\\/svg>|<img\\b[^>]*?\\/?>|<span\\s[^>]*style="[^"]*"[^>]*>[\\s\\S]*?<\\/span>)';
+const PRE_RE = new RegExp('^\\s*(?:' + SHELL + '\\s*)+');
+const POST_RE = new RegExp('(?:\\s*' + SHELL + ')+\\s*$');
+const LI_PRE = /^\s*(<svg\b[\s\S]*?<\/svg>\s*)/;
+
+function splitShell(inner) {
+  const a = inner.match(PRE_RE);
+  const pre = a ? a[0] : '', rest = a ? inner.slice(a[0].length) : inner;
+  const b = rest.match(POST_RE);
+  const post = b ? b[0] : '', core = b ? rest.slice(0, b.index) : rest;
+  return [pre, core, post];
+}
+
+function safeHref(h) {
+  h = String(h || '').trim();
+  const flat = h.toLowerCase().replace(/[\s\u0000-\u001f ]/g, '');
+  if (/^(javascript|data|vbscript|file|blob):/.test(flat)) return '#';
+  if (/^(https?:|mailto:|tel:|#|\/)/i.test(h)) return h;
+  if (/^[\w./-]+(\.html|\.pdf)?(#[\w-]*)?$/.test(h)) return h;   // relative page
+  return '#';
+}
+
+function sanitize(value, kind) {
+  const allowed = ALLOWED[kind] || ALLOWED.t;
+  let out = '', i = 0, m;
+  const re = new RegExp(TAG_RE.source, 'g');
+  while ((m = re.exec(value)) !== null) {
+    out += escText(value.slice(i, m.index));
+    const closing = m[1] === '/', tag = m[2].toLowerCase(), attrs = m[3];
+    if (allowed.has(tag)) {
+      if (tag === 'a' && !closing) {
+        const hm = attrs.match(/\bhref\s*=\s*"([^"]*)"/);
+        out += '<a href="' + escAttr(safeHref(hm ? hm[1] : '#')) + '">';
+      } else {
+        out += '<' + (closing ? '/' : '') + tag + (m[4] === '/' ? '/' : '') + '>';
+      }
+    } else {
+      out += escText(m[0]);          // <script> shows up as text, never runs
+    }
+    i = m.index + m[0].length;
+  }
+  return out + escText(value.slice(i));
+}
+
+/* ── extract: marked HTML -> {key: value} ───────────────────────────── */
+function extract(html) {
+  const root = parse(html), out = {};
+  for (const n of walk(root)) {
+    const key = attrOf(n, 'data-t');
+    if (key) {
+      const kind = attrOf(n, 'data-tt') || 't';
+      if (kind === 'l') {
+        const items = [];
+        let pre = '';
+        for (const li of n.kids.filter(k => k.tag === 'li')) {
+          let t = innerOf(li, html);
+          const m = t.match(LI_PRE);
+          if (m) { pre = pre || m[1]; t = t.slice(m[0].length); }
+          items.push(t.trim());
+        }
+        out[key] = { items, pre };
+      } else {
+        out[key] = splitShell(innerOf(n, html))[1].trim();
+      }
+    }
+    const ik = attrOf(n, 'data-i');
+    if (ik) out[ik] = { src: attrOf(n, 'src') || '', alt: attrOf(n, 'alt') || '' };
+  }
+  return out;
+}
+
+function kinds(html) {
+  const root = parse(html), out = {};
+  for (const n of walk(root)) {
+    const k = attrOf(n, 'data-t');
+    if (k) out[k] = attrOf(n, 'data-tt') || 't';
+    const i = attrOf(n, 'data-i');
+    if (i) out[i] = 'img';
+  }
+  return out;
+}
+
+/* Keeps the generator's indentation between <li> items, so an untouched
+   list produces a byte-identical file. */
+function listSpacing(n, html) {
+  const inner = innerOf(n, html);
+  const items = n.kids.filter(k => k.tag === 'li');
+  if (!items.length) return ['', ''];
+  return [inner.slice(0, items[0].o0 - n.o1), inner.slice(items[items.length - 1].c1 - n.o1)];
+}
+
+/* ── refill: writes values back, touching nothing else ──────────────── */
+function refill(html, values) {
+  const root = parse(html), edits = [];
+  for (const n of walk(root)) {
+    const key = attrOf(n, 'data-t');
+    if (key && Object.prototype.hasOwnProperty.call(values, key)) {
+      const kind = attrOf(n, 'data-tt') || 't';
+      const v = values[key];
+      if (kind === 'l') {
+        if (!v || typeof v !== 'object' || !Array.isArray(v.items)) continue;
+        const pre = v.pre || '';
+        const [sep, tail] = listSpacing(n, html);
+        const body = v.items.map(it => sep + '<li>' + pre + sanitize(it, 'l') + '</li>').join('') + tail;
+        edits.push([n.o1, n.c0, body]);
+      } else if (typeof v === 'string') {
+        const [pre, , post] = splitShell(innerOf(n, html));
+        edits.push([n.o1, n.c0, pre + sanitize(v, kind) + post]);
+      }
+    }
+    const ik = attrOf(n, 'data-i');
+    if (ik && values[ik] && typeof values[ik] === 'object') {
+      const v = values[ik];
+      let a = n.attrs;
+      if (v.src) a = a.replace(/\bsrc\s*=\s*"[^"]*"/, () => 'src="' + escAttr(v.src) + '"');
+      if (v.alt !== undefined) {
+        a = /\balt\s*=\s*"/.test(a)
+          ? a.replace(/\balt\s*=\s*"[^"]*"/, () => 'alt="' + escAttr(v.alt) + '"')
+          : a + ' alt="' + escAttr(v.alt) + '"';
+      }
+      edits.push([n.o0, n.o1, '<' + n.tag + a + '>']);
+    }
+  }
+  edits.sort((x, y) => y[0] - x[0]);
+  for (const [a, b, text] of edits) html = html.slice(0, a) + text + html.slice(b);
+  return html;
+}
+
+/* ── has the design been marked up at all? ──────────────────────────── */
+function isMarked(html) { return /\sdata-t="/.test(html) || /\sdata-i="/.test(html); }
+
+/* ── Greek-friendly search: ignores accents and case ────────────────── */
+function fold(s) {
+  return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/ς/g, 'σ').toLowerCase();
+}
+
+return { parse, walk, attrOf, innerOf, extract, kinds, refill, sanitize, safeHref, isMarked, fold, escText, escAttr, splitShell };
+
+})();
+
+/* ═════════════════════════════════════════════════════════════════════
+   Βοηθήματα οθόνης: μηνύματα, παράθυρα, αναίρεση, μικρά εργαλεία.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+function el(tag, attrs, kids) {
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k === 'html') n.innerHTML = v;              // only ever given sanitized strings
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(kids || [])) {
+    if (c === null || c === undefined || c === false) continue;
+    n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+/* ── μηνύματα, με αναίρεση για λίγα δευτερόλεπτα ──────────────────── */
+function toast(msg, opts) {
+  opts = opts || {};
+  const box = el('div', { class: 'toast' + (opts.kind ? ' ' + opts.kind : '') },
+    [el('span', { text: msg, style: 'flex:1' })]);
+  let timer;
+  const close = () => { clearTimeout(timer); box.remove(); };
+  if (opts.undo) {
+    box.appendChild(el('button', { type: 'button', text: 'Αναίρεση', onclick: () => { opts.undo(); close(); } }));
+  }
+  $('#toasts').appendChild(box);
+  timer = setTimeout(close, opts.undo ? 9000 : 4200);
+  return close;
+}
+
+/* ── παράθυρο ερώτησης / φόρμας ───────────────────────────────────── */
+function modal(title, bodyNodes, buttons) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => { if (done) return; done = true; wrap.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+    const foot = el('div', { class: 'foot' });
+    (buttons || [{ label: 'Εντάξει', value: true, kind: 'primary' }]).forEach(b => {
+      foot.appendChild(el('button', {
+        class: 'btn ' + (b.kind || 'ghost'), type: 'button', text: b.label,
+        onclick: () => { if (b.before && b.before() === false) return; finish(b.value); }
+      }));
+    });
+    const box = el('div', { class: 'box' },
+      [el('h2', { text: title })].concat([].concat(bodyNodes || [])).concat([foot]));
+    const wrap = el('div', { class: 'modal', onclick: e => { if (e.target === wrap) finish(null); } }, [box]);
+    const onKey = e => { if (e.key === 'Escape') finish(null); };
+    document.addEventListener('keydown', onKey);
+    $('#modals').appendChild(wrap);
+    const first = box.querySelector('input, textarea, select, button');
+    if (first) setTimeout(() => first.focus(), 40);
+  });
+}
+
+const confirmBox = (title, text, okLabel, danger) => modal(title,
+  [el('p', { text: text, class: 'muted', style: 'margin-bottom:4px' })],
+  [{ label: 'Άκυρο', value: false }, { label: okLabel || 'Ναι', value: true, kind: danger ? 'danger' : 'primary' }]);
+
+/* ── μικρά εργαλεία ───────────────────────────────────────────────── */
+const pad2 = n => String(n).padStart(2, '0');
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const MONTHS = ['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function prettyDate(iso, lang) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  if (!m) return iso || '';
+  const d = +m[3], mo = +m[2] - 1, y = m[1];
+  return lang === 'en' ? (MONTHS_EN[mo] + ' ' + d + ', ' + y) : (d + ' ' + MONTHS[mo] + ' ' + y);
+}
+function shortDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : (iso || '');
+}
+const nowISO = () => new Date().toISOString();
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+/* σταθερό, ασφαλές αναγνωριστικό από ελληνικό τίτλο */
+const GREEKLISH = { α:'a',ά:'a',β:'v',γ:'g',δ:'d',ε:'e',έ:'e',ζ:'z',η:'i',ή:'i',θ:'th',ι:'i',ί:'i',ϊ:'i',ΐ:'i',
+  κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',ό:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'y',ύ:'y',ϋ:'y',ΰ:'y',
+  φ:'f',χ:'ch',ψ:'ps',ω:'o',ώ:'o' };
+function slugify(s) {
+  const t = String(s || '').toLowerCase().split('').map(c => GREEKLISH[c] !== undefined ? GREEKLISH[c] : c).join('');
+  return t.normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'arthro';
+}
+function uniqueSlug(base, taken) {
+  let s = base, i = 2;
+  while (taken.indexOf(s) !== -1) { s = base + '-' + i; i++; }
+  return s;
+}
+const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* YouTube: δεχόμαστε κάθε μορφή συνδέσμου, κρατάμε μόνο το αναγνωριστικό */
+function youtubeId(url) {
+  const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(String(url || '').trim()) ? String(url).trim() : null);
+}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+
+function bytes(n) {
+  return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+}
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+/* ═════════════════════════════════════════════════════════════════════
+   GITHUB — η μόνη εξωτερική διεύθυνση με την οποία μιλάει το εργαλείο.
+
+   Το κλειδί ταξιδεύει μόνο σε κεφαλίδα Authorization. Ποτέ σε διεύθυνση,
+   ποτέ σε μήνυμα σφάλματος, ποτέ σε καταγραφή.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const REPO = { owner: '1chairman', name: 'Estia-Living', branch: 'main' };
+const API = 'https://api.github.com';
+
+class GhError extends Error {
+  constructor(status, body, path) {
+    super('GitHub ' + status);
+    this.status = status; this.path = path;
+    try { this.detail = (JSON.parse(body) || {}).message || ''; } catch (e) { this.detail = ''; }
+  }
+  /* Μηνύματα στα ελληνικά, χωρίς ορολογία — και χωρίς να αποκαλύπτουν το κλειδί. */
+  get friendly() {
+    if (this.status === 401) return 'Το κλειδί δεν αναγνωρίζεται. Μπορεί να έληξε ή να διαγράφηκε.';
+    if (this.status === 403 && /rate limit/i.test(this.detail)) return 'Πολλές αιτήσεις στο GitHub. Δοκιμάστε ξανά σε ένα λεπτό.';
+    if (this.status === 403) return 'Το κλειδί δεν έχει δικαίωμα να γράψει στο site.';
+    if (this.status === 404) return 'Δεν βρέθηκε ο χώρος του site. Ελέγξτε ότι το κλειδί δόθηκε για το σωστό repository.';
+    if (this.status === 409 || this.status === 422) return 'Κάποιος άλλος δημοσίευσε την ίδια στιγμή.';
+    if (this.status === 0) return 'Δεν υπάρχει σύνδεση στο διαδίκτυο.';
+    return 'Κάτι πήγε στραβά στην επικοινωνία με το GitHub (' + this.status + ').';
+  }
+}
+
+const GH = {
+  token: null,
+  expiry: null,          // ημερομηνία λήξης, όπως τη λέει το ίδιο το GitHub
+  login: null,
+
+  async raw(method, path, body) {
+    let res;
+    const headers = {
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (this.token) headers.Authorization = 'Bearer ' + this.token;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    try {
+      res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    } catch (e) {
+      throw new GhError(0, '', path);
+    }
+    const exp = res.headers.get('github-authentication-token-expiration');
+    if (exp) this.expiry = exp;
+    if (!res.ok) throw new GhError(res.status, await res.text().catch(() => ''), path);
+    if (res.status === 204) return null;
+    return res.json();
+  },
+
+  r(method, path, body) { return this.raw(method, '/repos/' + REPO.owner + '/' + REPO.name + path, body); },
+
+  /* ── σύνδεση: επιβεβαιώνει ότι το κλειδί γράφει σε ΑΥΤΟ το repo ── */
+  async signIn(token) {
+    this.token = token; this.expiry = null; this.login = null;
+    const info = await this.r('GET', '');
+    if (!info.permissions || !info.permissions.push) {
+      this.token = null;
+      throw new Error('Το κλειδί μπορεί να διαβάσει αλλά όχι να γράψει. Στη δημιουργία του, '
+        + 'το «Contents» πρέπει να είναι «Read and write».');
+    }
+    try { const me = await this.raw('GET', '/user'); this.login = me && me.login; } catch (e) { /* fine-grained tokens may not expose /user */ }
+    return { expiry: this.expiry, login: this.login, private: info.private === true };
+  },
+
+  signOut() { this.token = null; this.expiry = null; this.login = null; },
+
+  /* ── ανάγνωση ──────────────────────────────────────────────────── */
+  async head() {
+    const ref = await this.r('GET', '/git/ref/heads/' + REPO.branch);
+    const commit = await this.r('GET', '/git/commits/' + ref.object.sha);
+    return { commit: ref.object.sha, tree: commit.tree.sha };
+  },
+
+  async tree(sha) {
+    const t = await this.r('GET', '/git/trees/' + sha + '?recursive=1');
+    const map = new Map();
+    for (const e of t.tree) if (e.type === 'blob') map.set(e.path, e.sha);
+    return { map, truncated: !!t.truncated };
+  },
+
+  async blobText(sha) {
+    const b = await this.r('GET', '/git/blobs/' + sha);
+    if (b.encoding !== 'base64') return b.content;
+    return b64ToText(b.content);
+  },
+
+  /* ── εγγραφή ───────────────────────────────────────────────────── */
+  newBlobText(text) { return this.r('POST', '/git/blobs', { content: text, encoding: 'utf-8' }).then(b => b.sha); },
+  newBlobB64(b64)  { return this.r('POST', '/git/blobs', { content: b64, encoding: 'base64' }).then(b => b.sha); },
+
+  newTree(baseTree, entries) { return this.r('POST', '/git/trees', { base_tree: baseTree, tree: entries }).then(t => t.sha); },
+
+  newCommit(message, tree, parent) {
+    return this.r('POST', '/git/commits', { message, tree, parents: [parent] }).then(c => c.sha);
+  },
+
+  /* force:false — αν κάποιος άλλος πρόλαβε, το GitHub απορρίπτει και
+     ξαναπροσπαθούμε από την αρχή με τα δικά του δεδομένα στο χέρι. */
+  setRef(sha) { return this.r('PATCH', '/git/refs/heads/' + REPO.branch, { sha, force: false }); }
+};
+
+/* ── base64 <-> κείμενο, με σωστά ελληνικά (UTF-8) ──────────────── */
+function b64ToBytes(b64) {
+  const bin = atob(String(b64).replace(/\s+/g, ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+const b64ToText = b64 => new TextDecoder('utf-8').decode(b64ToBytes(b64));
+
+function bytesToB64(bytes) {
+  let s = '';
+  const CH = 0x8000;                       // σε κομμάτια: τα μεγάλα αρχεία σπάνε το apply()
+  for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+const textToB64 = s => bytesToB64(new TextEncoder().encode(s));
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΚΑΤΑΣΤΑΣΗ — τι φορτώθηκε, τι άλλαξε, και πώς συγχωνεύονται οι
+   αλλαγές όταν δύο άνθρωποι δουλεύουν ταυτόχρονα.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const SITE = 'https://estia.live';
+const PAGES = ['index','cohousing','technology','membership','municipalities','expats',
+               'about','careers','news','blog','contact','history','research'];
+const EMPTY_STORE = {
+  version: 1, text: { el: {}, en: {} }, images: {},
+  news: [], blog: [], settings: {}, notice: null, trash: []
+};
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+
+const STORE = {
+  base: null,      // content.json όπως ήταν όταν συνδεθήκαμε
+  local: null,     // με τις αλλαγές μας
+  design: null,    // design.json — τα αρχικά κείμενα του σχεδίου
+  pages: {},       // path -> HTML, όπως είναι τώρα στο site
+  templates: {},   // news/_template.html κ.λπ.
+  head: null,      // πού ήταν το site όταν φορτώσαμε
+  treeMap: null,
+  uploads: {},     // νέα αρχεία προς ανέβασμα: path -> {b64, bytes}
+  repoPrivate: false,
+
+  get(lang, key) {
+    const o = this.local.text[lang];
+    return Object.prototype.hasOwnProperty.call(o, key) ? o[key]
+         : (this.design.text[lang] || {})[key];
+  },
+  original(lang, key) { return (this.design.text[lang] || {})[key]; },
+  isChanged(lang, key) {
+    return Object.prototype.hasOwnProperty.call(this.local.text[lang], key)
+        && !same(this.local.text[lang][key], this.original(lang, key));
+  },
+  set(lang, key, value) {
+    if (same(value, this.original(lang, key))) delete this.local.text[lang][key];
+    else this.local.text[lang][key] = value;
+  },
+  reset(lang, key) { delete this.local.text[lang][key]; },
+
+  image(key) {
+    const o = this.local.images[key];
+    const d = (this.design.images.el || {})[key] || { src: '', alt: '' };
+    return { src: (o && o.src) || d.src, alt_el: (o && o.alt_el) !== undefined ? o.alt_el : d.alt,
+             alt_en: (o && o.alt_en) !== undefined ? o.alt_en : ((this.design.images.en || {})[key] || {}).alt || '',
+             changed: !!o };
+  },
+  setImage(key, patch) {
+    const cur = this.local.images[key] || {};
+    this.local.images[key] = Object.assign({}, cur, patch);
+  },
+  resetImage(key) { delete this.local.images[key]; },
+
+  articles(kind, opts) {
+    opts = opts || {};
+    let list = (this.local[kind] || []).filter(a => !a.deletedAt);
+    if (opts.liveOnly) list = list.filter(a => isLive(a));
+    list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+                        String(b.date || '').localeCompare(String(a.date || '')) ||
+                        String(b.id).localeCompare(String(a.id)));
+    return list;
+  },
+  article(kind, id) { return (this.local[kind] || []).find(a => a.id === id); },
+  trashed(kind) { return (this.local[kind] || []).filter(a => a.deletedAt); }
+};
+
+/* ── πότε ένα άρθρο είναι πραγματικά στο site ──────────────────────── */
+function isLive(a) {
+  if (a.deletedAt || a.status !== 'live') return false;
+  if (a.publishAt && new Date(a.publishAt) > new Date()) return false;
+  return true;
+}
+function isScheduled(a) {
+  return !a.deletedAt && a.status === 'live' && a.publishAt && new Date(a.publishAt) > new Date();
+}
+
+/* ── πόσες πραγματικές διαφορές από το δημοσιευμένο ───────────────── */
+function diffs() {
+  const out = [];
+  const b = STORE.base, l = STORE.local;
+  for (const lang of ['el', 'en']) {
+    const keys = new Set([...Object.keys(b.text[lang] || {}), ...Object.keys(l.text[lang] || {})]);
+    for (const k of keys) if (!same((b.text[lang] || {})[k], (l.text[lang] || {})[k]))
+      out.push({ what: 'text', lang, key: k });
+  }
+  const ik = new Set([...Object.keys(b.images || {}), ...Object.keys(l.images || {})]);
+  for (const k of ik) if (!same((b.images || {})[k], (l.images || {})[k])) out.push({ what: 'image', key: k });
+  for (const kind of ['news', 'blog']) {
+    const bm = new Map((b[kind] || []).map(a => [a.id, a]));
+    const lm = new Map((l[kind] || []).map(a => [a.id, a]));
+    for (const id of new Set([...bm.keys(), ...lm.keys()]))
+      if (!same(bm.get(id), lm.get(id))) out.push({ what: kind, key: id });
+  }
+  if (!same(b.notice, l.notice)) out.push({ what: 'notice', key: 'notice' });
+  for (const k of new Set([...Object.keys(b.settings || {}), ...Object.keys(l.settings || {})]))
+    if (!same((b.settings || {})[k], (l.settings || {})[k])) out.push({ what: 'setting', key: k });
+  return out;
+}
+const dirty = () => diffs().length;
+
+/* ── συγχώνευση τριών εκδόσεων ─────────────────────────────────────
+   Δεν αντικαθιστούμε ποτέ τη δουλειά του άλλου. Για κάθε κλειδί:
+   το άλλαξα εγώ -> κρατάμε το δικό μου· δεν το άγγιξα -> κρατάμε το δικό του.  */
+function mergeMap(base, remote, mine) {
+  const out = Object.assign({}, remote || {});
+  const keys = new Set([...Object.keys(base || {}), ...Object.keys(mine || {})]);
+  for (const k of keys) {
+    const b = (base || {})[k], m = (mine || {})[k];
+    if (same(b, m)) continue;                       // δεν το άγγιξα
+    if (m === undefined) delete out[k];             // το επανέφερα στο αρχικό
+    else out[k] = m;                                // το άλλαξα
+  }
+  return out;
+}
+
+function mergeList(base, remote, mine) {
+  const bm = new Map((base || []).map(a => [a.id, a]));
+  const rm = new Map((remote || []).map(a => [a.id, a]));
+  const mm = new Map((mine || []).map(a => [a.id, a]));
+  const out = new Map(rm);
+  for (const id of new Set([...bm.keys(), ...mm.keys()])) {
+    const b = bm.get(id), m = mm.get(id);
+    if (same(b, m)) continue;
+    if (!m) out.delete(id); else out.set(id, m);
+  }
+  return Array.from(out.values());
+}
+
+function merge3(base, remote, mine) {
+  base = base || EMPTY_STORE; remote = remote || EMPTY_STORE; mine = mine || EMPTY_STORE;
+  return {
+    version: 1,
+    text: { el: mergeMap(base.text.el, remote.text.el, mine.text.el),
+            en: mergeMap(base.text.en, remote.text.en, mine.text.en) },
+    images: mergeMap(base.images, remote.images, mine.images),
+    news: mergeList(base.news, remote.news, mine.news),
+    blog: mergeList(base.blog, remote.blog, mine.blog),
+    settings: mergeMap(base.settings, remote.settings, mine.settings),
+    notice: same(base.notice, mine.notice) ? remote.notice : mine.notice,
+    trash: mine.trash || []
+  };
+}
+
+/* ── ποιες σελίδες αγγίζει ένα κλειδί ──────────────────────────────── */
+function pagesForKey(key) {
+  if (key.indexOf('ui.') === 0) return PAGES.slice();     // μενού/υποσέλιδο: παντού
+  const p = key.split('.')[0];
+  return PAGES.indexOf(p) !== -1 ? [p] : [];
+}
+function pathsFor(page, lang) { return (lang === 'el' ? '' : 'en/') + page + '.html'; }
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΠΑΡΑΓΩΓΗ ΣΕΛΙΔΩΝ — από τα δεδομένα των άρθρων στο HTML του site.
+   Το σχέδιο έρχεται από τα _template.html· εδώ μπαίνουν μόνο τα λόγια.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const KIND_LABEL = { news: { el: 'Νέα', en: 'News' }, blog: { el: 'Blog', en: 'Blog' } };
+
+/* Γεμίζει τις υποδοχές data-a ενός προτύπου. Ό,τι δεν δοθεί, μένει κενό. */
+function fillSlots(html, slots) {
+  const root = CORE.parse(html), edits = [];
+  for (const n of CORE.walk(root)) {
+    const k = CORE.attrOf(n, 'data-a');
+    if (!k || !Object.prototype.hasOwnProperty.call(slots, k)) continue;
+    const v = slots[k];
+    if (n.tag === 'meta' || n.tag === 'link') {
+      const attr = n.tag === 'meta' ? 'content' : 'href';
+      let a = n.attrs;
+      a = new RegExp('\\b' + attr + '\\s*=\\s*"[^"]*"').test(a)
+        ? a.replace(new RegExp('\\b' + attr + '\\s*=\\s*"[^"]*"'), () => attr + '="' + CORE.escAttr(v) + '"')
+        : a + ' ' + attr + '="' + CORE.escAttr(v) + '"';
+      edits.push([n.o0, n.o1, '<' + n.tag + a + '>']);
+    } else {
+      edits.push([n.o1, n.c0, v]);           // callers pass already-safe HTML
+    }
+  }
+  edits.sort((a, b) => b[0] - a[0]);
+  for (const [a, b, t] of edits) html = html.slice(0, a) + t + html.slice(b);
+  return html;
+}
+
+const esc = CORE.escText, escA = CORE.escAttr;
+
+/* ── σώμα άρθρου: παράγραφοι, φωτογραφίες, βίντεο ──────────────────── */
+function renderBody(blocks, prefix) {
+  let out = '';
+  for (const b of (blocks || [])) {
+    if (b.type === 'text') {
+      for (const para of String(b.value || '').split(/\n{2,}/)) {
+        const t = para.trim();
+        if (t) out += '<p>' + CORE.sanitize(t.replace(/\n/g, '<br>'), 'h') + '</p>\n';
+      }
+    } else if (b.type === 'image' && b.src) {
+      out += '<figure><img src="' + escA(prefix + b.src) + '" alt="' + escA(b.alt || '') + '" loading="lazy">'
+          + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>\n';
+    } else if (b.type === 'youtube' && b.videoId) {
+      const id = /^[A-Za-z0-9_-]{11}$/.test(b.videoId) ? b.videoId : '';
+      if (id) out += '<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/' + id
+          + '" title="' + escA(b.caption || 'Βίντεο') + '" loading="lazy" allowfullscreen'
+          + ' referrerpolicy="strict-origin-when-cross-origin"></iframe></div>\n';
+    }
+  }
+  return out;
+}
+
+function renderFiles(files, prefix) {
+  if (!files || !files.length) return '';
+  return files.map(f => '<a href="' + escA(prefix + f.path) + '" target="_blank" rel="noopener">&#128206; '
+    + esc(f.name || f.path.split('/').pop()) + '</a>').join('\n');
+}
+
+/* ── μία σελίδα άρθρου ─────────────────────────────────────────────── */
+function articlePage(a, kind, lang, template) {
+  const prefix = lang === 'el' ? '../' : '../../';
+  const L = a[lang] || {};
+  const url = SITE + '/' + (lang === 'el' ? '' : 'en/') + kind + '/' + a.slug + '.html';
+  const brand = lang === 'el' ? 'ΕΣΤΙΑ' : 'ESTIA';
+  const scheduled = isScheduled(a);
+
+  // Προγραμματισμένο: η σελίδα υπάρχει ώστε ο σύνδεσμος να δουλεύει,
+  // αλλά δεν αποκαλύπτει τίποτα πριν την ώρα του.
+  const title = scheduled ? (lang === 'el' ? 'Σύντομα' : 'Coming soon') : (L.title || '');
+  const summary = scheduled ? '' : (L.summary || '');
+  const img = a.image && a.image.src ? a.image : null;
+
+  return fillSlots(template, {
+    'title-tag': esc(title ? title + ' — ' + brand : brand),
+    'desc': summary,
+    'canonical': url,
+    'og-title': title || brand,
+    'og-desc': summary,
+    'og-image': img && !scheduled ? SITE + '/' + img.src : SITE + '/logo.png',
+    'og-url': url,
+    'robots': scheduled ? 'noindex, follow' : 'index, follow',
+    'kicker': esc(KIND_LABEL[kind][lang]) + (L.meta && !scheduled ? ' · ' + esc(L.meta) : ''),
+    'headline': esc(title),
+    'dateline': scheduled
+      ? esc(lang === 'el' ? 'Θα δημοσιευτεί σύντομα.' : 'Publishing soon.')
+      : esc(prettyDate(a.date, lang)),
+    'hero': (!scheduled && img) ? '<img src="' + escA(prefix + img.src) + '" alt="'
+      + escA((lang === 'el' ? img.alt_el : img.alt_en) || '') + '">' : '',
+    'body': scheduled ? '' : renderBody(L.body, prefix),
+    'files': scheduled ? '' : renderFiles(a.files, prefix)
+  });
+}
+
+/* ── κάρτα στη λίστα Νέα / Blog ────────────────────────────────────── */
+const PH_CARD = lang => '<div class="img-ph "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+  + 'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h.01"/>'
+  + '<path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/>'
+  + '<path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></svg>'
+  + '<span>' + (lang === 'el' ? 'Χωρίς φωτογραφία' : 'No photo') + '</span></div>';
+
+function card(a, kind, lang, prefix) {
+  const L = a[lang] || {};
+  const img = a.image && a.image.src
+    ? '<img class="ph-img " src="' + escA(prefix + a.image.src) + '" alt="'
+      + escA((lang === 'el' ? a.image.alt_el : a.image.alt_en) || '') + '" loading="lazy">'
+    : PH_CARD(lang);
+  const meta = [prettyDate(a.date, lang), L.meta].filter(Boolean).map(esc).join(' · ');
+  const pin = a.pinned ? '<span class="post-pin">' + (lang === 'el' ? 'Καρφιτσωμένο' : 'Pinned') + '</span>' : '';
+  return '        <a href="' + escA(prefix + kind + '/' + a.slug + '.html') + '" class="post reveal">' + img
+    + '<div class="post-body"><p class="post-meta">' + meta + pin + '</p><h3>' + esc(L.title || '')
+    + '</h3><p>' + esc(L.summary || '') + '</p></div></a>\n';
+}
+
+/* Αντικαθιστά τις κάρτες μέσα στο data-list container της λίστας. */
+function renderListPage(html, kind, lang, list) {
+  const prefix = lang === 'el' ? '' : '../';
+  const root = CORE.parse(html), edits = [];
+  // Αν δεν υπάρχει κανένα άρθρο, η σελίδα γυρίζει ακριβώς εκεί που ήταν
+  // πριν — με το μήνυμα «σύντομα», όχι με κάρτες που διαγράφηκαν.
+  const blank = ((STORE.design.lists || {})[lang] || {})[kind];
+  for (const n of CORE.walk(root)) {
+    if (CORE.attrOf(n, 'data-list') === kind) {
+      const body = list.length
+        ? '\n' + list.map(a => card(a, kind, lang, prefix)).join('') + '      '
+        : (blank !== undefined ? blank : CORE.innerOf(n, html));
+      edits.push([n.o1, n.c0, body]);
+    }
+    if (CORE.attrOf(n, 'data-empty') === kind) {
+      let a = n.attrs.replace(/\s+hidden\b/g, '');
+      if (list.length) a += ' hidden';          // φεύγει μόλις υπάρχει περιεχόμενο
+      edits.push([n.o0, n.o1, '<' + n.tag + a + '>']);
+    }
+  }
+  edits.sort((a, b) => b[0] - a[0]);
+  for (const [a, b, t] of edits) html = html.slice(0, a) + t + html.slice(b);
+  return html;
+}
+
+/* ── sitemap ───────────────────────────────────────────────────────── */
+function sitemap(store) {
+  const today = todayISO();
+  const rows = [];
+  const add = (loc, lastmod, altLoc) => {
+    rows.push('  <url>\n    <loc>' + escA(loc) + '</loc>\n'
+      + (altLoc ? '    <xhtml:link rel="alternate" hreflang="' + (altLoc.lang) + '" href="' + escA(altLoc.href) + '"/>\n' : '')
+      + '    <lastmod>' + lastmod + '</lastmod>\n  </url>');
+  };
+  for (const p of PAGES) {
+    const el = SITE + '/' + (p === 'index' ? '' : p + '.html');
+    const en = SITE + '/en/' + (p === 'index' ? '' : p + '.html');
+    add(el, today, { lang: 'en', href: en });
+    add(en, today, { lang: 'el', href: el });
+  }
+  for (const kind of ['news', 'blog']) {
+    for (const a of (store[kind] || []).filter(isLive)) {
+      const lm = (a.updatedAt || a.date || today).slice(0, 10);
+      add(SITE + '/' + kind + '/' + a.slug + '.html', lm,
+          { lang: 'en', href: SITE + '/en/' + kind + '/' + a.slug + '.html' });
+      add(SITE + '/en/' + kind + '/' + a.slug + '.html', lm,
+          { lang: 'el', href: SITE + '/' + kind + '/' + a.slug + '.html' });
+    }
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    + rows.join('\n') + '\n</urlset>\n';
+}
+
+const ROBOTS = 'User-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /diaxeirisi.html\n\nSitemap: '
+  + SITE + '/sitemap.xml\n';
+
+/* ── λωρίδα ανακοίνωσης ────────────────────────────────────────────── */
+function noticeHtml(notice, lang) {
+  if (!notice || !notice.text || !notice.text[lang]) return '';
+  if (notice.until && new Date(notice.until) < new Date()) return '';
+  const link = notice.href ? ' <a href="' + escA(CORE.safeHref(notice.href)) + '">'
+    + esc(notice.linkText && notice.linkText[lang] || (lang === 'el' ? 'Περισσότερα' : 'More')) + '</a>' : '';
+  return '<div class="site-notice" role="status"><p>' + esc(notice.text[lang]) + link + '</p></div>';
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΔΗΜΟΣΙΕΥΣΗ — μία ατομική αλλαγή. Είτε περνούν όλα, είτε κανένα.
+
+   Σειρά: βλέπουμε πού είναι το site τώρα -> συγχωνεύουμε -> φτιάχνουμε
+   τα αρχεία -> ένα δέντρο -> ένα commit -> μετακινούμε τον κλάδο.
+   Αν κάποιος πρόλαβε, το GitHub απορρίπτει και ξαναρχίζουμε με τα δικά
+   του δεδομένα μπροστά μας. Ποτέ αντικατάσταση.
+   ═════════════════════════════════════════════════════════════════════ */
+
+class DesignTooOld extends Error {}
+
+/* Τι φορτώνουμε όταν συνδεόμαστε: μόνο τα δύο αρχεία δεδομένων.
+   Οι σελίδες έρχονται όταν χρειαστούν. */
+async function loadStore() {
+  const head = await GH.head();
+  const { map, truncated } = await GH.tree(head.tree);
+  if (truncated) throw new Error('Το site έχει πάρα πολλά αρχεία για να διαβαστούν μαζί. Ειδοποιήστε τον Claude.');
+  STORE.head = head; STORE.treeMap = map; STORE.pages = {}; STORE.templates = {};
+
+  if (!map.has('design.json')) throw new DesignTooOld('Λείπει το αρχείο του σχεδίου.');
+  STORE.design = JSON.parse(await GH.blobText(map.get('design.json')));
+  if (!STORE.design.text || !STORE.design.text.el) throw new DesignTooOld('Το αρχείο του σχεδίου δεν διαβάζεται.');
+
+  STORE.base = map.has('content.json')
+    ? normalizeStore(JSON.parse(await GH.blobText(map.get('content.json'))))
+    : clone(EMPTY_STORE);
+  STORE.local = clone(STORE.base);
+  STORE.uploads = {};
+  return head;
+}
+
+function normalizeStore(s) {
+  const out = clone(EMPTY_STORE);
+  if (!s || typeof s !== 'object') return out;
+  out.text.el = (s.text && s.text.el) || {};
+  out.text.en = (s.text && s.text.en) || {};
+  out.images = s.images || {};
+  out.news = Array.isArray(s.news) ? s.news : [];
+  out.blog = Array.isArray(s.blog) ? s.blog : [];
+  out.settings = s.settings || {};
+  out.notice = s.notice || null;
+  out.trash = Array.isArray(s.trash) ? s.trash : [];
+  return out;
+}
+
+/* Ο κατάλογος των αρχείων του site. Μετά από κάθε δημοσίευση αλλάζει,
+   οπότε τον ξαναζητάμε όποτε χρειαστεί αντί να κρατάμε παλιό. */
+async function ensureTree() {
+  if (STORE.treeMap) return STORE.treeMap;
+  const head = STORE.head && STORE.head.tree ? STORE.head : await GH.head();
+  const { map, truncated } = await GH.tree(head.tree);
+  if (truncated) throw new Error('Το site έχει πάρα πολλά αρχεία. Ειδοποιήστε τον Claude.');
+  STORE.head = head; STORE.treeMap = map;
+  return map;
+}
+
+/* Σελίδα από το site, με μνήμη ώστε να μη ζητηθεί δύο φορές. */
+async function sitePage(path, map, cache) {
+  cache = cache || STORE.pages;
+  if (cache[path] !== undefined) return cache[path];
+  const sha = (map || await ensureTree()).get(path);
+  if (!sha) return (cache[path] = null);
+  const text = await GH.blobText(sha);
+  if (!CORE.isMarked(text)) throw new DesignTooOld('Η σελίδα ' + path + ' είναι από παλιότερο σχέδιο.');
+  return (cache[path] = text);
+}
+
+async function template(kind, lang, map, cache) {
+  const path = (lang === 'el' ? '' : 'en/') + kind + '/_template.html';
+  cache = cache || STORE.templates;
+  if (cache[path] !== undefined) return cache[path];
+  const sha = (map || await ensureTree()).get(path);
+  if (!sha) throw new DesignTooOld('Λείπει το πρότυπο σελίδας για ' + kind + '.');
+  return (cache[path] = await GH.blobText(sha));
+}
+
+/* ── ποια αρχεία αλλάζουν ──────────────────────────────────────────── */
+function changesBetween(a, b) {
+  const out = [];
+  for (const lang of ['el', 'en']) {
+    const keys = new Set([...Object.keys(a.text[lang] || {}), ...Object.keys(b.text[lang] || {})]);
+    for (const k of keys) if (!same((a.text[lang] || {})[k], (b.text[lang] || {})[k])) out.push({ what: 'text', lang, key: k });
+  }
+  for (const k of new Set([...Object.keys(a.images || {}), ...Object.keys(b.images || {})]))
+    if (!same((a.images || {})[k], (b.images || {})[k])) out.push({ what: 'image', key: k });
+  for (const kind of ['news', 'blog']) {
+    const am = new Map((a[kind] || []).map(x => [x.id, x])), bm = new Map((b[kind] || []).map(x => [x.id, x]));
+    for (const id of new Set([...am.keys(), ...bm.keys()])) if (!same(am.get(id), bm.get(id))) out.push({ what: kind, key: id });
+  }
+  if (!same(a.notice, b.notice)) out.push({ what: 'notice', key: 'notice' });
+  return out;
+}
+
+async function buildOutputs(merged, remote, map, cache, step) {
+  const files = [], deletes = [];
+  const touched = new Set();
+  const ch = changesBetween(remote, merged);
+  let articlesChanged = false;
+
+  for (const d of ch) {
+    if (d.what === 'text') pagesForKey(d.key).forEach(p => touched.add(pathsFor(p, d.lang)));
+    else if (d.what === 'image') pagesForKey(d.key).forEach(p => { touched.add(pathsFor(p, 'el')); touched.add(pathsFor(p, 'en')); });
+    else if (d.what === 'news' || d.what === 'blog') { articlesChanged = true; touched.add(d.what + '.html'); touched.add('en/' + d.what + '.html'); }
+    else if (d.what === 'notice') PAGES.forEach(p => { touched.add(pathsFor(p, 'el')); touched.add(pathsFor(p, 'en')); });
+  }
+  // Κάθε δημοσίευση ελέγχει και τις λίστες: ένα προγραμματισμένο άρθρο
+  // μπορεί να έχει ωριμάσει από την προηγούμενη φορά.
+  for (const kind of ['news', 'blog']) {
+    const live = (merged[kind] || []).filter(isLive);
+    const rlive = (remote[kind] || []).filter(isLive);
+    if (live.length !== rlive.length || live.some((a, i) => !rlive[i] || rlive[i].id !== a.id))
+      { touched.add(kind + '.html'); touched.add('en/' + kind + '.html'); articlesChanged = true; }
+  }
+
+  step && step('Ετοιμάζω τις σελίδες…');
+  for (const path of touched) {
+    const cur = await sitePage(path, map, cache);
+    if (cur === null) continue;
+    const lang = path.indexOf('en/') === 0 ? 'en' : 'el';
+    const page = path.replace(/^en\//, '').replace(/\.html$/, '');
+    const prefix = lang === 'el' ? '' : '../';
+    let html = CORE.refill(cur, valuesFor(merged, lang, prefix));
+    if (page === 'news' || page === 'blog')
+      html = renderListPage(html, page, lang, orderArticles((merged[page] || []).filter(isLive)));
+    if (html !== cur) files.push({ path, text: html });
+  }
+
+  /* ── σελίδες άρθρων ──────────────────────────────────────────────── */
+  if (articlesChanged) {
+    step && step('Ετοιμάζω τις σελίδες των άρθρων…');
+    for (const kind of ['news', 'blog']) {
+      const keep = new Set();
+      for (const a of (merged[kind] || [])) {
+        if (a.deletedAt || a.status !== 'live' || !a.slug) continue;   // πρόχειρα δεν βγαίνουν στο site
+        for (const lang of ['el', 'en']) {
+          const path = (lang === 'el' ? '' : 'en/') + kind + '/' + a.slug + '.html';
+          keep.add(path);
+          const html = articlePage(a, kind, lang, await template(kind, lang, map, cache));
+          const old = map.has(path) ? await GH.blobText(map.get(path)) : null;
+          if (html !== old) files.push({ path, text: html });
+        }
+      }
+      // ό,τι δεν αντιστοιχεί σε άρθρο, φεύγει (μόνο μέσα στους φακέλους των άρθρων)
+      for (const p of map.keys()) {
+        if (!new RegExp('^(en/)?' + kind + '/[^/]+\\.html$').test(p)) continue;
+        if (/\/_template\.html$/.test(p)) continue;
+        if (!keep.has(p)) deletes.push(p);
+      }
+    }
+  }
+
+  /* ── sitemap / robots ────────────────────────────────────────────── */
+  const sm = sitemap(merged);
+  const smOld = map.has('sitemap.xml') ? await GH.blobText(map.get('sitemap.xml')) : null;
+  if (sm !== smOld) files.push({ path: 'sitemap.xml', text: sm });
+  if (!map.has('robots.txt')) files.push({ path: 'robots.txt', text: ROBOTS });
+
+  /* ── νέα αρχεία που ανέβηκαν ─────────────────────────────────────── */
+  const usedUploads = collectUploadRefs(merged);
+  for (const path in STORE.uploads) {
+    if (usedUploads.has(path)) files.push({ path, b64: STORE.uploads[path].b64 });
+  }
+  /* ── και καθάρισμα όσων δεν χρησιμοποιούνται πουθενά πια ──────────
+       Μόνο μέσα στους φακέλους του εργαλείου — τίποτα από τα αρχικά. */
+  for (const p of map.keys()) {
+    if (!/^(images\/uploads|files\/uploads)\//.test(p)) continue;
+    if (!usedUploads.has(p)) deletes.push(p);
+  }
+
+  /* ── το αρχείο δεδομένων, πάντα τελευταίο στη σκέψη ──────────────── */
+  const storeText = JSON.stringify(merged, null, 1) + '\n';
+  const storeOld = map.has('content.json') ? await GH.blobText(map.get('content.json')) : null;
+  if (storeText !== storeOld) files.push({ path: 'content.json', text: storeText });
+
+  return { files, deletes: Array.from(new Set(deletes)) };
+}
+
+/* ποια ανεβασμένα αρχεία αναφέρονται κάπου */
+function collectUploadRefs(store) {
+  const used = new Set();
+  const addSrc = s => { if (s && /^(images|files)\/uploads\//.test(s)) used.add(s); };
+  for (const k in (store.images || {})) addSrc((store.images[k] || {}).src);
+  for (const kind of ['news', 'blog']) for (const a of (store[kind] || [])) {
+    if (a.image) addSrc(a.image.src);
+    for (const f of (a.files || [])) addSrc(f.path);
+    for (const lang of ['el', 'en']) for (const b of ((a[lang] || {}).body || [])) addSrc(b.src);
+  }
+  for (const lang of ['el', 'en']) for (const k in (store.text[lang] || {})) {
+    const v = store.text[lang][k];
+    if (typeof v === 'string') for (const m of v.matchAll(/(?:images|files)\/uploads\/[\w.-]+/g)) used.add(m[0]);
+  }
+  return used;
+}
+
+const valuesFor = (store, lang, prefix) => {
+  const out = Object.assign({}, store.text[lang] || {});
+  for (const key in (store.images || {})) {
+    const v = store.images[key]; if (!v || typeof v !== 'object') continue;
+    const img = {};
+    if (v.src) img.src = prefix + v.src;
+    const alt = v['alt_' + lang]; if (alt !== undefined) img.alt = alt;
+    if (Object.keys(img).length) out[key] = img;
+  }
+  return out;
+};
+
+const orderArticles = list => list.slice().sort((a, b) =>
+  (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+  String(b.date || '').localeCompare(String(a.date || '')) || String(b.id).localeCompare(String(a.id)));
+
+/* ── η δημοσίευση ──────────────────────────────────────────────────── */
+async function publishNow(step) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    step && step(attempt === 1 ? 'Ελέγχω το site…' : 'Κάποιος άλλος δημοσίευσε — συγχωνεύω…');
+    const head = await GH.head();
+    const { map, truncated } = await GH.tree(head.tree);
+    if (truncated) throw new Error('Το site έχει πάρα πολλά αρχεία. Ειδοποιήστε τον Claude.');
+    const cache = {};
+    if (!map.has('design.json')) throw new DesignTooOld('Λείπει το αρχείο του σχεδίου.');
+
+    const remote = map.has('content.json')
+      ? normalizeStore(JSON.parse(await GH.blobText(map.get('content.json'))))
+      : clone(EMPTY_STORE);
+    const merged = merge3(STORE.base, remote, STORE.local);
+
+    const { files, deletes } = await buildOutputs(merged, remote, map, cache, step);
+    if (!files.length && !deletes.length) {
+      STORE.base = clone(merged); STORE.local = clone(merged);
+      return { nothing: true };
+    }
+
+    step && step('Ανεβάζω ' + plural(files.length, 'αρχείο', 'αρχεία') + '…');
+    const entries = [];
+    for (const f of files) {
+      const sha = f.b64 !== undefined ? await GH.newBlobB64(f.b64) : await GH.newBlobText(f.text);
+      entries.push({ path: f.path, mode: '100644', type: 'blob', sha });
+    }
+    for (const p of deletes) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
+
+    step && step('Δημοσιεύω…');
+    const treeSha = await GH.newTree(head.tree, entries);
+    const commitSha = await GH.newCommit(commitMessage(merged), treeSha, head.commit);
+    try {
+      await GH.setRef(commitSha);
+    } catch (e) {
+      lastErr = e;
+      if ((e.status === 422 || e.status === 409) && attempt < 3) continue;   // κάποιος πρόλαβε
+      throw e;
+    }
+    STORE.base = clone(merged); STORE.local = clone(merged); STORE.uploads = {};
+    STORE.head = { commit: commitSha, tree: treeSha };
+    STORE.treeMap = null; STORE.pages = {}; STORE.templates = {};
+    return { ok: true, files: files.length, deleted: deletes.length };
+  }
+  throw lastErr || new Error('Η δημοσίευση δεν ολοκληρώθηκε.');
+}
+
+function commitMessage(merged) {
+  const n = (merged.news || []).filter(a => !a.deletedAt).length;
+  const b = (merged.blog || []).filter(a => !a.deletedAt).length;
+  return 'Διαχείριση: ενημέρωση περιεχομένου (' + n + ' νέα, ' + b + ' άρθρα)';
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΦΩΤΟΓΡΑΦΙΕΣ — όλη η επεξεργασία γίνεται εδώ, στη συσκευή.
+
+   Σωστός προσανατολισμός (οι φωτογραφίες από κινητό έρχονται γυρισμένες),
+   σμίκρυνση, WebP με JPEG για εφεδρεία, και μικρογραφία.
+   Τίποτα δεν ανεβαίνει όπως ήρθε.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const MAX_EDGE = 1800;        // αρκετό για οθόνη retina, χωρίς τεράστια αρχεία
+const THUMB_EDGE = 560;
+const MAX_INPUT = 25 * 1024 * 1024;
+
+/* Ελέγχουμε τα πρώτα bytes, όχι τον τύπο που δηλώνει ο browser:
+   ένα SVG ή HTML μετονομασμένο σε .jpg δεν περνάει. */
+async function sniff(file) {
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const is = (...b) => b.every((v, i) => head[i] === v);
+  const ascii = String.fromCharCode.apply(null, head.subarray(0, 12));
+  if (is(0xFF, 0xD8, 0xFF)) return 'jpeg';
+  if (is(0x89, 0x50, 0x4E, 0x47)) return 'png';
+  if (ascii.slice(0, 4) === 'RIFF' && ascii.slice(8, 12) === 'WEBP') return 'webp';
+  if (ascii.slice(0, 4) === 'GIF8') return 'gif';
+  if (ascii.slice(4, 8) === 'ftyp') return 'heic';
+  return null;
+}
+
+async function decodeUpright(file) {
+  // Οι σύγχρονοι browsers διαβάζουν μόνοι τους τον προσανατολισμό EXIF.
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) { /* πέφτουμε στον χειροκίνητο δρόμο */ }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i); i.onerror = () => rej(new Error('bad image'));
+      i.src = url;
+    });
+    const o = await exifOrientation(file);
+    return drawOriented(img, o);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* Χειροκίνητη ανάγνωση EXIF, για παλιότερους browsers */
+async function exifOrientation(file) {
+  try {
+    const buf = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (buf.getUint16(0) !== 0xFFD8) return 1;
+    let off = 2;
+    while (off < buf.byteLength - 4) {
+      const marker = buf.getUint16(off); off += 2;
+      if (marker === 0xFFE1) {
+        if (buf.getUint32(off + 2) !== 0x45786966) return 1;
+        const tiff = off + 8;
+        const little = buf.getUint16(tiff) === 0x4949;
+        const dirOff = tiff + buf.getUint32(tiff + 4, little);
+        const n = buf.getUint16(dirOff, little);
+        for (let i = 0; i < n; i++) {
+          const e = dirOff + 2 + i * 12;
+          if (buf.getUint16(e, little) === 0x0112) return buf.getUint16(e + 8, little) || 1;
+        }
+        return 1;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) return 1;
+      off += buf.getUint16(off);
+    }
+  } catch (e) { /* ignore */ }
+  return 1;
+}
+
+function drawOriented(img, o) {
+  const w = img.width, h = img.height, swap = o >= 5 && o <= 8;
+  const c = document.createElement('canvas');
+  c.width = swap ? h : w; c.height = swap ? w : h;
+  const x = c.getContext('2d');
+  const T = { 2: [-1,0,0,1,w,0], 3: [-1,0,0,-1,w,h], 4: [1,0,0,-1,0,h],
+              5: [0,1,1,0,0,0],  6: [0,1,-1,0,h,0],  7: [0,-1,-1,0,h,w], 8: [0,-1,1,0,0,w] }[o];
+  if (T) x.transform.apply(x, T);
+  x.drawImage(img, 0, 0);
+  return c;
+}
+
+function fit(src, maxEdge) {
+  const w = src.width, h = src.height;
+  const r = Math.min(1, maxEdge / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * r)); c.height = Math.max(1, Math.round(h * r));
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+
+const toBlob = (canvas, type, q) => new Promise(res => canvas.toBlob(res, type, q));
+const blobB64 = async blob => bytesToB64(new Uint8Array(await blob.arrayBuffer()));
+
+/* Επεξεργασία ενός αρχείου -> τα αρχεία που θα ανέβουν. */
+async function processImage(file, baseName) {
+  if (file.size > MAX_INPUT) throw new Error('Η φωτογραφία είναι πολύ μεγάλη (' + bytes(file.size) + '). Το όριο είναι 25 MB.');
+  const kind = await sniff(file);
+  if (!kind) throw new Error('Αυτό το αρχείο δεν είναι φωτογραφία. Στείλτε JPG, PNG ή WebP.');
+  if (kind === 'gif') throw new Error('Τα GIF δεν υποστηρίζονται. Στείλτε JPG ή PNG.');
+
+  const src = await decodeUpright(file);
+  const big = fit(src, MAX_EDGE);
+  const small = fit(src, THUMB_EDGE);
+
+  const webp = await toBlob(big, 'image/webp', 0.85);
+  const jpeg = await toBlob(big, 'image/jpeg', 0.86);
+  const thumb = await toBlob(small, 'image/webp', 0.8)
+             || await toBlob(small, 'image/jpeg', 0.8);
+  if (!jpeg) throw new Error('Η επεξεργασία της φωτογραφίας απέτυχε. Δοκιμάστε άλλη φωτογραφία.');
+
+  const stem = asciiName(baseName || file.name) + '-' + Math.random().toString(36).slice(2, 7);
+  const out = { width: big.width, height: big.height, parts: [] };
+
+  if (webp && webp.size < jpeg.size) {
+    out.src = 'images/uploads/' + stem + '.webp';
+    out.parts.push({ path: out.src, blob: webp });
+    out.fallback = 'images/uploads/' + stem + '.jpg';
+    out.parts.push({ path: out.fallback, blob: jpeg });
+  } else {
+    out.src = 'images/uploads/' + stem + '.jpg';
+    out.parts.push({ path: out.src, blob: jpeg });
+  }
+  if (thumb) {
+    out.thumb = 'images/uploads/' + stem + '-mini.' + (thumb.type === 'image/webp' ? 'webp' : 'jpg');
+    out.parts.push({ path: out.thumb, blob: thumb });
+  }
+  out.previewUrl = URL.createObjectURL(jpeg);
+  return out;
+}
+
+/* Μόνο λατινικά, αριθμοί και παύλες: τα ελληνικά ονόματα αρχείων είχαν
+   ήδη σπάσει εικόνες στο site μία φορά. */
+function asciiName(name) {
+  const stem = String(name || 'photo').replace(/\.[^.]+$/, '');
+  return slugify(stem).slice(0, 40) || 'photo';
+}
+
+/* Τα βάζει στην ουρά για το επόμενο «Δημοσίευση στο site». */
+async function stageImage(file, baseName) {
+  const r = await processImage(file, baseName);
+  for (const p of r.parts) STORE.uploads[p.path] = { b64: await blobB64(p.blob), size: p.blob.size };
+  return r;
+}
+
+/* ── συνημμένα PDF ─────────────────────────────────────────────────── */
+async function stagePdf(file) {
+  if (file.size > 20 * 1024 * 1024) throw new Error('Το PDF είναι πολύ μεγάλο (' + bytes(file.size) + '). Το όριο είναι 20 MB.');
+  const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+  if (String.fromCharCode.apply(null, head) !== '%PDF-') throw new Error('Αυτό το αρχείο δεν είναι PDF.');
+  const path = 'files/uploads/' + asciiName(file.name) + '-' + Math.random().toString(36).slice(2, 7) + '.pdf';
+  STORE.uploads[path] = { b64: await blobB64(file), size: file.size };
+  return { path, name: file.name.replace(/\.[^.]+$/, ''), size: file.size };
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΟΘΟΝΕΣ — μία τη φορά, με «Πίσω» πάντα διαθέσιμο.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const SCREENS = {};
+let stack = [];
+
+function go(name, arg, replace) {
+  if (replace) stack.pop();
+  stack.push({ name, arg });
+  draw();
+}
+function back() { if (stack.length > 1) { stack.pop(); draw(); } }
+function here() { return stack[stack.length - 1] || { name: 'signin' }; }
+
+function draw() {
+  const cur = here();
+  const host = $('#screen');
+  host.innerHTML = '';
+  $('#back').classList.toggle('on', stack.length > 1);
+  $('#whoami').hidden = !GH.token;
+  window.scrollTo(0, 0);
+  try {
+    SCREENS[cur.name](host, cur.arg);
+  } catch (e) {
+    host.appendChild(el('div', { class: 'note bad', text: 'Κάτι πήγε στραβά σε αυτή την οθόνη: ' + e.message }));
+  }
+  refreshBar();
+}
+
+function refreshBar() {
+  const bar = $('#pubbar');
+  if (!GH.token) { bar.hidden = true; return; }
+  const n = dirty();
+  bar.hidden = false;
+  $('#pubcount').innerHTML = n === 0
+    ? '<span class="muted">Όλα είναι δημοσιευμένα.</span>'
+    : '<b>' + plural(n, 'αλλαγή', 'αλλαγές') + '</b> <span class="muted">δεν έχ'
+      + (n === 1 ? 'ει' : 'ουν') + ' δημοσιευτεί</span>';
+  $('#publish').disabled = n === 0;
+  $('#undoall').hidden = n === 0;
+}
+
+/* ── ΣΥΝΔΕΣΗ ───────────────────────────────────────────────────────── */
+SCREENS.signin = host => {
+  const saved = loadKeys();
+  const field = el('input', { type: 'password', id: 'tok', placeholder: 'Επικολλήστε εδώ το κλειδί σας',
+    autocomplete: 'off', spellcheck: 'false' });
+  const remember = el('input', { type: 'checkbox', id: 'rem' });
+  const msg = el('div');
+
+  const doSignIn = async () => {
+    const t = field.value.trim();
+    if (!t) { field.focus(); return; }
+    msg.innerHTML = ''; btn.disabled = true; btn.textContent = 'Σύνδεση…';
+    try {
+      const info = await GH.signIn(t);
+      if (remember.checked) rememberKey(t, info);
+      else forgetKeys();
+      STORE.repoPrivate = info.private;
+      msg.appendChild(el('p', { class: 'muted small', text: 'Φορτώνω το site…' }));
+      await loadStore();
+      stack = [];
+      go('home');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Σύνδεση';
+      msg.innerHTML = '';
+      msg.appendChild(el('div', { class: 'note bad', text: e instanceof GhError ? e.friendly : e.message }));
+    }
+  };
+  const btn = el('button', { class: 'btn primary', type: 'button', text: 'Σύνδεση', onclick: doSignIn, style: 'width:100%' });
+  field.addEventListener('keydown', e => { if (e.key === 'Enter') doSignIn(); });
+
+  host.appendChild(el('div', { class: 'card' }, [
+    el('h1', { text: 'Καλώς ήρθατε' }),
+    el('p', { class: 'muted', style: 'margin:8px 0 18px',
+      text: 'Εδώ αλλάζετε τα κείμενα, τις φωτογραφίες και τα νέα του estia.live.' }),
+    el('div', { class: 'field' }, [
+      el('label', { for: 'tok', text: 'Το προσωπικό σας κλειδί' }),
+      el('div', { class: 'hint', text: 'Το κλειδί είναι μια μεγάλη σειρά χαρακτήρων που ξεκινά με github_pat_' }),
+      field
+    ]),
+    el('label', { class: 'chk' }, [remember, el('span', { text: 'Να με θυμάται σε αυτή τη συσκευή' })]),
+    el('p', { class: 'tiny muted', style: 'margin:-4px 0 14px',
+      text: 'Μην το επιλέγετε σε κοινόχρηστο υπολογιστή.' }),
+    btn, msg
+  ]));
+
+  if (saved.length) {
+    host.appendChild(el('div', { class: 'card' }, [
+      el('h3', { text: 'Αποθηκευμένο κλειδί' }),
+      el('div', { class: 'row-item' }, [
+        el('div', { class: 'main' }, [
+          el('div', { class: 'ttl', text: saved[0].name || 'Το κλειδί μου' }),
+          el('div', { class: 'sub', text: keyExpiryText(saved[0]) })
+        ]),
+        el('div', { class: 'acts' }, [
+          el('button', { class: 'btn sm primary', type: 'button', text: 'Σύνδεση',
+            onclick: () => { field.value = saved[0].token; remember.checked = true; doSignIn(); } })
+        ])
+      ]),
+      el('button', { class: 'btn quiet', type: 'button', text: 'Διαγραφή του αποθηκευμένου κλειδιού',
+        onclick: async () => { if (await confirmBox('Διαγραφή κλειδιού;', 'Θα χρειαστεί να το επικολλήσετε ξανά την επόμενη φορά.', 'Διαγραφή', true)) { forgetKeys(); draw(); } } })
+    ]));
+  }
+
+  host.appendChild(el('details', { class: 'sec' }, [
+    el('summary', { text: 'Δεν έχω κλειδί — πώς φτιάχνεται;' }),
+    el('div', { class: 'inner', html: KEY_HOWTO })
+  ]));
+};
+
+const KEY_HOWTO = `
+<ol style="padding-left:20px;line-height:1.75">
+  <li>Μπείτε στο <b>github.com</b> με τον λογαριασμό σας.</li>
+  <li>Πάνω δεξιά στη φωτογραφία σας → <b>Settings</b>.</li>
+  <li>Κάτω κάτω αριστερά → <b>Developer settings</b>.</li>
+  <li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+  <li><b>Token name</b>: γράψτε το όνομά σας, π.χ. «Διαχείριση — Φώτης».</li>
+  <li><b>Expiration</b>: μέχρι 1 χρόνο.</li>
+  <li><b>Repository access</b> → <b>Only select repositories</b> → επιλέξτε μόνο το <b>Estia-Living</b>.</li>
+  <li><b>Repository permissions</b> → βρείτε το <b>Contents</b> → βάλτε το σε <b>Read and write</b>.</li>
+  <li><b>Generate token</b> και αντιγράψτε το αμέσως — το GitHub δεν το ξαναδείχνει.</li>
+</ol>
+<p class="note warn">Το κλειδί είναι προσωπικό, σαν κλειδί σπιτιού. Μην το στείλετε σε κανέναν.
+Κάθε άτομο φτιάχνει το δικό του.</p>`;
+
+/* ── αποθήκευση κλειδιού (μόνο αν το ζητήσει ο χρήστης) ───────────── */
+const KEYS_LS = 'estia.diaxeirisi.keys';
+function loadKeys() {
+  try { return JSON.parse(localStorage.getItem(KEYS_LS) || '[]'); } catch (e) { return []; }
+}
+function rememberKey(token, info) {
+  const rec = { token, name: info.login ? ('Κλειδί του ' + info.login) : 'Το κλειδί μου',
+                expiry: info.expiry || null, hint: shortHash(token), saved: nowISO() };
+  try { localStorage.setItem(KEYS_LS, JSON.stringify([rec])); } catch (e) { /* ιδιωτική περιήγηση */ }
+}
+function forgetKeys() { try { localStorage.removeItem(KEYS_LS); } catch (e) {} }
+
+/* Σύντομο αποτύπωμα για να ξεχωρίζουν τα κλειδιά — ποτέ το ίδιο το κλειδί. */
+function shortHash(t) {
+  let h = 2166136261;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6);
+}
+function keyExpiryText(rec) {
+  const exp = rec.expiry || GH.expiry;
+  if (!exp) return 'Αποτύπωμα ' + (rec.hint || '—');
+  const d = daysBetween(new Date(), exp);
+  if (d < 0) return 'Έληξε στις ' + shortDate(exp);
+  if (d <= 30) return '⚠️ Λήγει σε ' + plural(d, 'ημέρα', 'ημέρες') + ' (' + shortDate(exp) + ')';
+  return 'Λήγει στις ' + shortDate(exp);
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΑΡΧΙΚΗ — «Τι θέλετε να κάνετε;» και αναζήτηση σε όλη τη Διαχείριση.
+   ═════════════════════════════════════════════════════════════════════ */
+
+SCREENS.home = host => {
+  const warn = keyWarning();
+  if (warn) host.appendChild(warn);
+
+  host.appendChild(el('h1', { text: 'Τι θέλετε να κάνετε;' }));
+  host.appendChild(searchBox());
+
+  const tiles = el('div', { class: 'tiles' });
+  for (const t of TASKS()) {
+    tiles.appendChild(el('button', { class: 'tile', type: 'button', onclick: t.go }, [
+      el('span', { class: 't', text: t.title }),
+      el('span', { class: 'd', text: t.desc }),
+      el('span', { class: 's' + (t.attention ? ' attention' : ''), text: t.status })
+    ]));
+  }
+  host.appendChild(tiles);
+  host.appendChild(el('div', { class: 'spacer' }));
+
+  host.appendChild(el('details', { class: 'sec' }, [
+    el('summary', { text: 'Το site μου' }),
+    el('div', { class: 'inner' }, [
+      el('p', { class: 'small muted', text: 'Δείτε το site όπως είναι δημοσιευμένο αυτή τη στιγμή.' }),
+      el('p', { style: 'margin-top:10px' }, [
+        el('a', { class: 'btn ghost sm', href: SITE, target: '_blank', rel: 'noopener', text: 'Άνοιγμα του estia.live ↗' })
+      ])
+    ])
+  ]));
+};
+
+function TASKS() {
+  const news = STORE.articles('news'), blog = STORE.articles('blog');
+  const countStatus = list => {
+    const live = list.filter(isLive).length;
+    const drafts = list.filter(a => a.status === 'draft').length;
+    const plan = list.filter(isScheduled).length;
+    const bits = [];
+    bits.push(plural(live, 'δημοσιευμένο', 'δημοσιευμένα'));
+    if (drafts) bits.push(plural(drafts, 'πρόχειρο', 'πρόχειρα'));
+    if (plan) bits.push(plural(plan, 'προγραμματισμένο', 'προγραμματισμένα'));
+    return bits.join(' · ');
+  };
+  const missingTr = countMissingTranslations();
+  return [
+    { title: 'Νέα', desc: 'Ανακοινώσεις και ορόσημα της ΕΣΤΙΑ.',
+      status: countStatus(news), attention: news.filter(isLive).length === 0,
+      go: () => go('articles', 'news') },
+    { title: 'Blog', desc: 'Άρθρα και συμβουλές για τη ζωή σε κοινότητα.',
+      status: countStatus(blog), attention: blog.filter(isLive).length === 0,
+      go: () => go('articles', 'blog') },
+    { title: 'Φωτογραφίες', desc: 'Οι φωτογραφίες κάθε σελίδας και η γκαλερί των χώρων.',
+      status: photoStatus(), go: () => go('photos') },
+    { title: 'Κείμενα', desc: 'Πατήστε πάνω σε οποιοδήποτε κείμενο του site και αλλάξτε το.',
+      status: textStatus(), go: () => go('texts') },
+    { title: 'Αγγλικά', desc: 'Τα κείμενα που αλλάξατε και περιμένουν μετάφραση.',
+      status: missingTr ? plural(missingTr, 'κείμενο περιμένει', 'κείμενα περιμένουν') : 'Όλα μεταφρασμένα',
+      attention: missingTr > 0, go: () => go('translate') },
+    { title: 'Το κλειδί μου', desc: 'Πότε λήγει και πώς φτιάχνεται καινούργιο.',
+      status: keyExpiryText(loadKeys()[0] || {}), attention: keyExpiringSoon(),
+      go: () => go('account') }
+  ];
+}
+
+function photoStatus() {
+  const n = Object.keys(STORE.local.images || {}).length;
+  const total = Object.keys(STORE.design.images.el || {}).length;
+  return n ? plural(n, 'αλλαγμένη', 'αλλαγμένες') + ' από ' + total : total + ' φωτογραφίες';
+}
+function textStatus() {
+  const n = Object.keys(STORE.local.text.el || {}).length;
+  return n ? plural(n, 'κείμενο αλλαγμένο', 'κείμενα αλλαγμένα') : 'Καμία αλλαγή';
+}
+/* Ένα ελληνικό κείμενο που άλλαξε χωρίς να αλλάξει και το αγγλικό του. */
+function missingTranslations() {
+  const out = [];
+  for (const k in (STORE.local.text.el || {})) {
+    if (!STORE.design.text.en || STORE.design.text.en[k] === undefined) continue;
+    if (!Object.prototype.hasOwnProperty.call(STORE.local.text.en, k)) out.push(k);
+  }
+  return out;
+}
+const countMissingTranslations = () => missingTranslations().length;
+function keyExpiringSoon() {
+  const exp = (loadKeys()[0] || {}).expiry || GH.expiry;
+  return !!exp && daysBetween(new Date(), exp) <= 30;
+}
+function keyWarning() {
+  const exp = (loadKeys()[0] || {}).expiry || GH.expiry;
+  if (!exp) return null;
+  const d = daysBetween(new Date(), exp);
+  if (d > 30) return null;
+  return el('div', { class: 'note warn' }, [
+    el('b', { text: d < 0 ? 'Το κλειδί σας έχει λήξει. ' : 'Το κλειδί σας λήγει σε ' + plural(d, 'ημέρα', 'ημέρες') + '. ' }),
+    el('span', { text: 'Φτιάξτε καινούργιο πριν σταματήσει να δουλεύει. ' }),
+    el('button', { class: 'btn quiet', type: 'button', text: 'Οδηγίες', onclick: () => go('account') })
+  ]);
+}
+
+/* ── αναζήτηση σε όλη τη Διαχείριση, χωρίς τόνους και κεφαλαία ────── */
+function searchBox() {
+  const input = el('input', { type: 'text', placeholder: 'Αναζήτηση… (π.χ. τηλέφωνο, μοναξιά, θέση εργασίας)',
+    autocomplete: 'off', 'aria-label': 'Αναζήτηση' });
+  const results = el('div', { class: 'results hide' });
+  const run = () => {
+    const q = CORE.fold(input.value.trim());
+    results.innerHTML = '';
+    if (q.length < 2) { results.classList.add('hide'); return; }
+    const hits = searchAll(q).slice(0, 12);
+    results.classList.toggle('hide', !hits.length);
+    if (!hits.length) return;
+    for (const h of hits) {
+      results.appendChild(el('button', { type: 'button', onclick: h.go }, [
+        el('div', { text: h.label }),
+        el('div', { class: 'where', text: h.where })
+      ]));
+    }
+  };
+  input.addEventListener('input', run);
+  return el('div', { class: 'search' }, [
+    el('span', { class: 'ico', text: '⌕' }), input, results
+  ]);
+}
+
+const PAGE_NAMES = {
+  index: 'Αρχική', cohousing: 'Το μοντέλο μας', technology: 'Τεχνολογία', membership: 'Γίνετε Μέλος',
+  municipalities: 'Για Δήμους', expats: 'Για κατοίκους εξωτερικού', about: 'Ποιοι Είμαστε',
+  careers: 'Καριέρα', news: 'Νέα', blog: 'Blog', contact: 'Επικοινωνία',
+  history: 'Ιστορία του Cohousing', research: 'Έρευνες & Τεκμηρίωση'
+};
+function whereOf(key) {
+  if (key.indexOf('ui.nav') === 0) return 'Μενού · σε όλες τις σελίδες';
+  if (key.indexOf('ui.foot') === 0) return 'Υποσέλιδο · σε όλες τις σελίδες';
+  const p = key.split('.')[0];
+  return 'Σελίδα: ' + (PAGE_NAMES[p] || p);
+}
+
+function searchAll(q) {
+  const out = [];
+  const seen = new Set();
+  for (const key in (STORE.design.text.el || {})) {
+    const cur = STORE.get('el', key);
+    if (typeof cur !== 'string') continue;
+    if (CORE.fold(cur).indexOf(q) === -1) continue;
+    if (seen.has(key)) continue; seen.add(key);
+    out.push({ label: plainText(cur).slice(0, 70) || '(κενό)', where: whereOf(key),
+               go: () => go('texts', { focus: key }) });
+  }
+  for (const kind of ['news', 'blog']) {
+    for (const a of STORE.articles(kind)) {
+      const t = (a.el && a.el.title) || '';
+      if (CORE.fold(t + ' ' + ((a.el && a.el.summary) || '')).indexOf(q) === -1) continue;
+      out.push({ label: t || '(χωρίς τίτλο)', where: kind === 'news' ? 'Νέα' : 'Blog',
+                 go: () => go('edit', { kind, id: a.id }) });
+    }
+  }
+  for (const key in (STORE.design.images.el || {})) {
+    const im = STORE.image(key);
+    if (CORE.fold((im.alt_el || '') + ' ' + key).indexOf(q) === -1) continue;
+    out.push({ label: im.alt_el || 'Φωτογραφία', where: whereOf(key) + ' · φωτογραφία',
+               go: () => go('photos', { focus: key }) });
+  }
+  return out;
+}
+const plainText = s => String(s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΝΕΑ & BLOG — λίστα, επεξεργασία, πρόχειρα, προγραμματισμός, κάδος.
+   ═════════════════════════════════════════════════════════════════════ */
+
+const KINDL = { news: { one: 'νέο', many: 'νέα', title: 'Νέα', neo: 'Νέο νέο' },
+                blog: { one: 'άρθρο', many: 'άρθρα', title: 'Blog', neo: 'Νέο άρθρο' } };
+
+SCREENS.articles = (host, kind) => {
+  const K = KINDL[kind];
+  const list = STORE.articles(kind);
+  const trash = STORE.trashed(kind);
+
+  host.appendChild(el('h1', { text: K.title }));
+  host.appendChild(el('p', { class: 'muted', style: 'margin:6px 0 16px',
+    text: kind === 'news' ? 'Ανακοινώσεις και ορόσημα. Εμφανίζονται στη σελίδα Νέα του site.'
+                          : 'Άρθρα και συμβουλές. Εμφανίζονται στη σελίδα Blog του site.' }));
+  host.appendChild(el('button', { class: 'btn primary', type: 'button', text: '+ ' + K.neo,
+    onclick: () => go('edit', { kind, id: null }) }));
+  host.appendChild(el('div', { class: 'spacer' }));
+
+  if (!list.length) {
+    host.appendChild(el('div', { class: 'note info',
+      text: 'Δεν υπάρχει ακόμη κανένα ' + K.one + '. Μέχρι τότε η σελίδα δείχνει το μήνυμα «σύντομα».' }));
+  } else {
+    const card = el('div', { class: 'card' });
+    for (const a of list) card.appendChild(articleRow(a, kind));
+    host.appendChild(card);
+  }
+
+  if (trash.length) {
+    host.appendChild(el('details', { class: 'sec' }, [
+      el('summary', {}, [el('span', { text: 'Κάδος' }),
+        el('span', { class: 'now', text: plural(trash.length, 'στοιχείο', 'στοιχεία') })]),
+      el('div', { class: 'inner' }, [
+        el('p', { class: 'small muted', style: 'margin-bottom:10px',
+          text: 'Ό,τι διαγράφετε μένει εδώ 30 ημέρες και μετά σβήνεται οριστικά.' })
+      ].concat(trash.map(a => trashRow(a, kind))))
+    ]));
+  }
+};
+
+function articleRow(a, kind) {
+  const badges = [];
+  if (a.pinned) badges.push(el('span', { class: 'badge pin', text: 'Καρφιτσωμένο' }));
+  if (a.status === 'draft') badges.push(el('span', { class: 'badge draft', text: 'Πρόχειρο' }));
+  else if (isScheduled(a)) badges.push(el('span', { class: 'badge plan', text: 'Προγραμματισμένο ' + shortDate(a.publishAt) }));
+  else badges.push(el('span', { class: 'badge live', text: 'Στο site' }));
+  const missing = !a.en || !a.en.title;
+  if (missing) badges.push(el('span', { class: 'badge', text: 'Χωρίς αγγλικά' }));
+
+  return el('div', { class: 'row-item' }, [
+    a.image && a.image.src
+      ? el('img', { class: 'thumb', src: imgUrl(a.image.thumb || a.image.src), alt: '' })
+      : el('div', { class: 'thumb' }),
+    el('div', { class: 'main' }, [
+      el('div', { class: 'ttl', text: (a.el && a.el.title) || '(χωρίς τίτλο)' }),
+      el('div', { class: 'sub' }, [el('span', { text: shortDate(a.date) + ' · ' })].concat(badges))
+    ]),
+    el('div', { class: 'acts' }, [
+      el('button', { class: 'btn ghost sm', type: 'button', text: 'Άνοιγμα',
+        onclick: () => go('edit', { kind, id: a.id }) })
+    ])
+  ]);
+}
+
+function trashRow(a, kind) {
+  const left = 30 - daysBetween(a.deletedAt, new Date());
+  return el('div', { class: 'row-item' }, [
+    el('div', { class: 'main' }, [
+      el('div', { class: 'ttl', text: (a.el && a.el.title) || '(χωρίς τίτλο)' }),
+      el('div', { class: 'sub', text: left > 0 ? 'Σβήνεται σε ' + plural(left, 'ημέρα', 'ημέρες') : 'Σβήνεται στην επόμενη δημοσίευση' })
+    ]),
+    el('div', { class: 'acts' }, [
+      el('button', { class: 'btn ghost sm', type: 'button', text: 'Επαναφορά',
+        onclick: () => { delete a.deletedAt; toast('Επαναφέρθηκε.'); draw(); } }),
+      el('button', { class: 'btn danger sm', type: 'button', text: 'Οριστικά',
+        onclick: async () => {
+          if (!await confirmBox('Οριστική διαγραφή;', 'Δεν θα μπορείτε να το επαναφέρετε.', 'Διαγραφή', true)) return;
+          STORE.local[kind] = STORE.local[kind].filter(x => x.id !== a.id);
+          toast('Διαγράφηκε οριστικά.'); draw();
+        } })
+    ])
+  ]);
+}
+
+const imgUrl = src => /^(https?:|blob:|data:)/.test(src) ? src
+  : (STORE.uploads[src] ? 'data:image/*;base64,' + STORE.uploads[src].b64 : SITE + '/' + src);
+
+/* ── ΕΠΕΞΕΡΓΑΣΙΑ ───────────────────────────────────────────────────── */
+SCREENS.edit = (host, arg) => {
+  const kind = arg.kind, K = KINDL[kind];
+  let a = arg.id ? STORE.article(kind, arg.id) : null;
+  const isNew = !a;
+  if (isNew) {
+    a = { id: uid(), kind, slug: '', status: 'draft', publishAt: null, pinned: false,
+          date: todayISO(), el: { title: '', meta: '', summary: '', body: [{ type: 'text', value: '' }] },
+          en: { title: '', meta: '', summary: '', body: [] },
+          image: null, files: [], createdAt: nowISO(), updatedAt: nowISO() };
+  }
+  const showEn = { on: !!(a.en && a.en.title) };
+
+  const rerender = () => { host.innerHTML = ''; build(); };
+
+  function build() {
+    host.appendChild(el('h1', { text: isNew ? K.neo : 'Επεξεργασία' }));
+
+    /* ── τίτλος, ημερομηνία, κατηγορία ── */
+    const title = el('input', { type: 'text', value: a.el.title || '', placeholder: 'π.χ. Ξεκινά η πρώτη κοινότητα στην Αθήνα' });
+    title.addEventListener('input', () => { a.el.title = title.value; });
+    const date = el('input', { type: 'date', value: (a.date || todayISO()).slice(0, 10) });
+    date.addEventListener('input', () => { a.date = date.value; });
+    const meta = el('input', { type: 'text', value: a.el.meta || '',
+      placeholder: kind === 'blog' ? 'π.χ. Υγεία & Ευεξία' : 'π.χ. Ορόσημο' });
+    meta.addEventListener('input', () => { a.el.meta = meta.value; });
+    const summary = el('textarea', { placeholder: 'Δύο γραμμές που εξηγούν περί τίνος πρόκειται. Αυτές φαίνονται στη λίστα.',
+      style: 'min-height:84px' });
+    summary.value = a.el.summary || '';
+    summary.addEventListener('input', () => { a.el.summary = summary.value; });
+
+    host.appendChild(el('div', { class: 'card' }, [
+      el('div', { class: 'field' }, [el('label', { text: 'Τίτλος' }), title]),
+      el('div', { class: 'two' }, [
+        el('div', { class: 'field' }, [el('label', { text: 'Ημερομηνία' }), date]),
+        el('div', { class: 'field' }, [el('label', { text: kind === 'blog' ? 'Κατηγορία' : 'Ετικέτα' }),
+          el('div', { class: 'hint', text: 'Μία-δύο λέξεις. Φαίνεται πάνω από τον τίτλο.' }), meta])
+      ]),
+      el('div', { class: 'field' }, [el('label', { text: 'Σύντομη περίληψη' }), summary])
+    ]));
+
+    /* ── κύρια φωτογραφία ── */
+    host.appendChild(el('div', { class: 'card' }, [
+      el('h3', { text: 'Κύρια φωτογραφία' }),
+      el('p', { class: 'hint', text: 'Οριζόντια φωτογραφία. Φαίνεται στη λίστα και όταν κοινοποιείτε τον σύνδεσμο.' }),
+      heroPicker(a, rerender)
+    ]));
+
+    /* ── σώμα ── */
+    const blocks = el('div', { class: 'blocks' });
+    a.el.body = a.el.body && a.el.body.length ? a.el.body : [{ type: 'text', value: '' }];
+    a.el.body.forEach((b, i) => blocks.appendChild(blockEditor(a.el.body, i, rerender)));
+    host.appendChild(el('div', { class: 'card' }, [
+      el('h3', { text: 'Το κείμενο' }),
+      el('p', { class: 'hint', style: 'margin-bottom:10px', text: 'Αφήστε μια κενή γραμμή ανάμεσα στις παραγράφους.' }),
+      blocks,
+      el('div', { class: 'btn-row', style: 'margin-top:12px' }, [
+        el('button', { class: 'btn ghost sm', type: 'button', text: '+ Παράγραφος',
+          onclick: () => { a.el.body.push({ type: 'text', value: '' }); rerender(); } }),
+        el('button', { class: 'btn ghost sm', type: 'button', text: '+ Φωτογραφία',
+          onclick: () => addBodyImage(a.el.body, rerender) }),
+        el('button', { class: 'btn ghost sm', type: 'button', text: '+ Βίντεο YouTube',
+          onclick: () => addYoutube(a.el.body, rerender) })
+      ])
+    ]));
+
+    /* ── συνημμένα ── */
+    host.appendChild(el('details', { class: 'sec' }, [
+      el('summary', {}, [el('span', { text: 'Συνημμένα αρχεία (PDF)' }),
+        el('span', { class: 'now', text: (a.files || []).length ? plural(a.files.length, 'αρχείο', 'αρχεία') : 'κανένα' })]),
+      el('div', { class: 'inner' }, filesEditor(a, rerender))
+    ]));
+
+    /* ── αγγλικά ── */
+    const enBody = el('div');
+    const renderEn = () => {
+      enBody.innerHTML = '';
+      a.en = a.en || { title: '', meta: '', summary: '', body: [] };
+      const f = (label, key, ph, multi) => {
+        const n = multi ? el('textarea', { placeholder: ph }) : el('input', { type: 'text', placeholder: ph });
+        n.value = a.en[key] || '';
+        n.addEventListener('input', () => { a.en[key] = n.value; });
+        return el('div', { class: 'field' }, [el('label', { text: label }),
+          el('div', { class: 'hint', text: 'Ελληνικά: ' + (a.el[key] || '—') }), n]);
+      };
+      enBody.appendChild(f('Title', 'title', 'English title'));
+      enBody.appendChild(f('Tag', 'meta', ''));
+      enBody.appendChild(f('Summary', 'summary', '', true));
+      const bt = el('textarea', { placeholder: 'English text', style: 'min-height:170px' });
+      bt.value = ((a.en.body || []).filter(b => b.type === 'text').map(b => b.value).join('\n\n'));
+      bt.addEventListener('input', () => {
+        const media = (a.el.body || []).filter(b => b.type !== 'text');
+        a.en.body = [{ type: 'text', value: bt.value }].concat(media);
+      });
+      enBody.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Text' }), bt]));
+    };
+    renderEn();
+    host.appendChild(el('details', { class: 'sec', open: showEn.on || null }, [
+      el('summary', {}, [el('span', { text: 'Αγγλικά' }),
+        el('span', { class: 'now' + ((a.en && a.en.title) ? '' : ' needs-tr'),
+          text: (a.en && a.en.title) ? 'συμπληρωμένα' : 'λείπουν' })]),
+      el('div', { class: 'inner' }, [
+        el('p', { class: 'small muted', style: 'margin-bottom:12px',
+          text: 'Αν τα αφήσετε κενά, το άρθρο εμφανίζεται μόνο στην ελληνική πλευρά του site.' }),
+        enBody
+      ])
+    ]));
+
+    /* ── δημοσίευση ── */
+    host.appendChild(publishPanel(a, kind, rerender));
+
+    /* ── αποθήκευση ── */
+    const save = (opts) => {
+      opts = opts || {};
+      if (!a.el.title.trim()) { toast('Βάλτε πρώτα έναν τίτλο.', { kind: 'bad' }); title.focus(); return false; }
+      const taken = (STORE.local[kind] || []).filter(x => x.id !== a.id).map(x => x.slug);
+      if (!a.slug) a.slug = uniqueSlug(slugify(a.el.title), taken);
+      a.updatedAt = nowISO();
+      if (isNew && !STORE.article(kind, a.id)) STORE.local[kind].push(a);
+      return true;
+    };
+
+    host.appendChild(el('div', { class: 'btn-row', style: 'margin:18px 0 10px' }, [
+      el('button', { class: 'btn primary', type: 'button', text: 'Αποθήκευση',
+        onclick: () => { if (save()) { toast(a.status === 'draft' ? 'Αποθηκεύτηκε ως πρόχειρο.' : 'Αποθηκεύτηκε.'); back(); } } }),
+      el('button', { class: 'btn ghost', type: 'button', text: 'Προεπισκόπηση',
+        onclick: () => { if (save()) previewArticle(a, kind); } }),
+      !isNew && el('button', { class: 'btn danger', type: 'button', text: 'Διαγραφή',
+        onclick: async () => {
+          if (!await confirmBox('Διαγραφή;', 'Θα πάει στον κάδο και μπορείτε να το επαναφέρετε για 30 ημέρες.', 'Διαγραφή', true)) return;
+          a.deletedAt = nowISO();
+          const undo = () => { delete a.deletedAt; draw(); };
+          back(); toast('Διαγράφηκε.', { undo });
+        } })
+    ]));
+  }
+  build();
+};
+
+/* ── πίνακας δημοσίευσης ───────────────────────────────────────────── */
+function publishPanel(a, kind, rerender) {
+  const statusNow = a.status === 'draft' ? 'Πρόχειρο — δεν φαίνεται στο site'
+    : isScheduled(a) ? 'Προγραμματισμένο για ' + shortDate(a.publishAt)
+    : 'Θα φαίνεται στο site';
+  const sel = el('select');
+  [['draft', 'Πρόχειρο — μόνο εγώ το βλέπω'],
+   ['live', 'Δημοσιευμένο'],
+   ['sched', 'Προγραμματισμένο για συγκεκριμένη ημερομηνία']].forEach(([v, l]) =>
+    sel.appendChild(el('option', { value: v, text: l,
+      selected: (v === 'sched' ? isScheduled(a) : (a.status === v && !isScheduled(a))) || null })));
+
+  const when = el('input', { type: 'date', value: (a.publishAt || '').slice(0, 10) || todayISO() });
+  const whenWrap = el('div', { class: 'field', style: isScheduled(a) ? '' : 'display:none' }, [
+    el('label', { text: 'Ημερομηνία δημοσίευσης' }),
+    el('div', { class: 'hint', text: 'Μέχρι τότε η σελίδα του υπάρχει αλλά δεν δείχνει τίποτα.' }),
+    when,
+    el('div', { class: 'note info', style: 'margin-top:10px' }, [
+      el('b', { text: 'Προσοχή: ' }),
+      el('span', { text: 'το site είναι στατικό, δεν έχει «ρολόι». Το άρθρο θα εμφανιστεί την πρώτη φορά '
+        + 'που θα πατήσει κάποιος «Δημοσίευση στο site» μετά από εκείνη την ημερομηνία.' })
+    ])
+  ]);
+  sel.addEventListener('change', () => {
+    if (sel.value === 'draft') { a.status = 'draft'; a.publishAt = null; }
+    else if (sel.value === 'live') { a.status = 'live'; a.publishAt = null; }
+    else { a.status = 'live'; a.publishAt = when.value + 'T09:00:00'; }
+    whenWrap.style.display = sel.value === 'sched' ? '' : 'none';
+    rerender();
+  });
+  when.addEventListener('input', () => { a.publishAt = when.value + 'T09:00:00'; });
+
+  const pin = el('input', { type: 'checkbox', checked: a.pinned || null });
+  pin.addEventListener('change', () => { a.pinned = pin.checked; });
+
+  return el('div', { class: 'card' }, [
+    el('h3', { text: 'Δημοσίευση' }),
+    el('p', { class: 'hint', style: 'margin-bottom:12px', text: 'Τώρα: ' + statusNow }),
+    el('div', { class: 'field' }, [sel]),
+    whenWrap,
+    el('label', { class: 'chk' }, [pin, el('span', { text: 'Καρφίτσωμα στην κορυφή της λίστας' })])
+  ]);
+}
+
+/* ── μπλοκ κειμένου / φωτογραφίας / βίντεο ────────────────────────── */
+function blockEditor(body, i, rerender) {
+  const b = body[i];
+  const head = (label, extra) => el('div', { class: 'bh' }, [
+    el('span', { class: 'k', text: label }),
+    i > 0 && el('button', { class: 'btn quiet', type: 'button', text: '↑', title: 'Πάνω',
+      onclick: () => { const t = body[i - 1]; body[i - 1] = b; body[i] = t; rerender(); } }),
+    i < body.length - 1 && el('button', { class: 'btn quiet', type: 'button', text: '↓', title: 'Κάτω',
+      onclick: () => { const t = body[i + 1]; body[i + 1] = b; body[i] = t; rerender(); } }),
+    body.length > 1 && el('button', { class: 'btn quiet', type: 'button', text: 'Αφαίρεση',
+      onclick: () => { const removed = body.splice(i, 1)[0]; rerender();
+        toast('Αφαιρέθηκε.', { undo: () => { body.splice(i, 0, removed); rerender(); } }); } })
+  ].concat(extra || []));
+
+  if (b.type === 'text') {
+    const ta = el('textarea', { placeholder: 'Γράψτε εδώ. Κενή γραμμή = νέα παράγραφος.' });
+    ta.value = b.value || '';
+    ta.addEventListener('input', () => { b.value = ta.value; });
+    return el('div', { class: 'block' }, [head('Κείμενο'), ta]);
+  }
+  if (b.type === 'image') {
+    const alt = el('input', { type: 'text', value: b.alt || '', placeholder: 'Τι δείχνει η φωτογραφία (για τυφλούς αναγνώστες)' });
+    alt.addEventListener('input', () => { b.alt = alt.value; });
+    const cap = el('input', { type: 'text', value: b.caption || '', placeholder: 'Λεζάντα (προαιρετικό)' });
+    cap.addEventListener('input', () => { b.caption = cap.value; });
+    return el('div', { class: 'block' }, [head('Φωτογραφία'),
+      el('div', { class: 'imgpick' }, [
+        b.src ? el('img', { src: imgUrl(b.src), alt: '' }) : el('div', { class: 'thumb' }),
+        el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
+          onclick: () => pickImage(r => { b.src = r.src; rerender(); }) })
+      ]),
+      el('div', { class: 'field', style: 'margin-top:10px' }, [alt]),
+      el('div', { class: 'field' }, [cap])
+    ]);
+  }
+  if (b.type === 'youtube') {
+    return el('div', { class: 'block' }, [head('Βίντεο YouTube'),
+      el('p', { class: 'small muted', text: 'Βίντεο: ' + (b.videoId || '—') }),
+      el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή συνδέσμου',
+        onclick: () => addYoutube(body, rerender, b) })
+    ]);
+  }
+  return el('div', { class: 'block', text: 'Άγνωστο στοιχείο' });
+}
+
+function pickImage(done) {
+  const input = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', style: 'display:none' });
+  input.addEventListener('change', async () => {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const close = toast('Επεξεργάζομαι τη φωτογραφία…');
+    try { const r = await stageImage(f); close(); done(r); toast('Έτοιμη.'); }
+    catch (e) { close(); toast(e.message, { kind: 'bad' }); }
+  });
+  document.body.appendChild(input); input.click(); setTimeout(() => input.remove(), 60000);
+}
+
+function addBodyImage(body, rerender) {
+  pickImage(r => { body.push({ type: 'image', src: r.src, alt: '', caption: '' }); rerender(); });
+}
+
+async function addYoutube(body, rerender, existing) {
+  const input = el('input', { type: 'url', placeholder: 'https://www.youtube.com/watch?v=...' });
+  if (existing) input.value = 'https://www.youtube.com/watch?v=' + existing.videoId;
+  const err = el('div');
+  const ok = await modal('Βίντεο YouTube', [
+    el('div', { class: 'field' }, [
+      el('label', { text: 'Σύνδεσμος του βίντεο' }),
+      el('div', { class: 'hint', text: 'Αντιγράψτε τον σύνδεσμο από τη γραμμή διευθύνσεων του YouTube.' }),
+      input, err
+    ])
+  ], [{ label: 'Άκυρο', value: false },
+      { label: 'Προσθήκη', value: true, kind: 'primary',
+        before: () => { if (!youtubeId(input.value)) { err.innerHTML = ''; err.appendChild(el('div', { class: 'note bad', text: 'Δεν αναγνωρίζω αυτόν τον σύνδεσμο YouTube.' })); return false; } } }]);
+  if (!ok) return;
+  const id = youtubeId(input.value);
+  if (existing) existing.videoId = id;
+  else body.push({ type: 'youtube', videoId: id, caption: '' });
+  rerender();
+}
+
+function heroPicker(a, rerender) {
+  const row = el('div', { class: 'imgpick' });
+  if (a.image && a.image.src) {
+    row.appendChild(el('img', { src: imgUrl(a.image.src), alt: '' }));
+    const alt = el('input', { type: 'text', value: a.image.alt_el || '', placeholder: 'Τι δείχνει η φωτογραφία' });
+    alt.addEventListener('input', () => { a.image.alt_el = alt.value; });
+    row.appendChild(el('div', { style: 'flex:1;min-width:200px' }, [alt]));
+    row.appendChild(el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
+      onclick: () => pickImage(r => { a.image = { src: r.src, thumb: r.thumb, alt_el: a.image.alt_el || '', alt_en: a.image.alt_en || '' }; rerender(); }) }));
+    row.appendChild(el('button', { class: 'btn quiet', type: 'button', text: 'Αφαίρεση',
+      onclick: () => { const old = a.image; a.image = null; rerender(); toast('Αφαιρέθηκε.', { undo: () => { a.image = old; rerender(); } }); } }));
+  } else {
+    row.appendChild(el('button', { class: 'btn ghost', type: 'button', text: 'Επιλογή φωτογραφίας',
+      onclick: () => pickImage(r => { a.image = { src: r.src, thumb: r.thumb, alt_el: '', alt_en: '' }; rerender(); }) }));
+  }
+  return row;
+}
+
+function filesEditor(a, rerender) {
+  a.files = a.files || [];
+  const out = [];
+  for (let i = 0; i < a.files.length; i++) {
+    const f = a.files[i];
+    out.push(el('div', { class: 'row-item' }, [
+      el('div', { class: 'main' }, [el('div', { class: 'ttl', text: f.name }),
+        el('div', { class: 'sub', text: f.size ? bytes(f.size) : '' })]),
+      el('div', { class: 'acts' }, [el('button', { class: 'btn quiet', type: 'button', text: 'Αφαίρεση',
+        onclick: () => { const r = a.files.splice(i, 1)[0]; rerender();
+          toast('Αφαιρέθηκε.', { undo: () => { a.files.splice(i, 0, r); rerender(); } }); } })])
+    ]));
+  }
+  const input = el('input', { type: 'file', accept: 'application/pdf', style: 'display:none' });
+  input.addEventListener('change', async () => {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    try { a.files.push(await stagePdf(f)); rerender(); toast('Προστέθηκε.'); }
+    catch (e) { toast(e.message, { kind: 'bad' }); }
+  });
+  out.push(input);
+  out.push(el('button', { class: 'btn ghost sm', type: 'button', text: '+ Προσθήκη PDF', onclick: () => input.click() }));
+  return out;
+}
+
+/* ── προεπισκόπηση ─────────────────────────────────────────────────── */
+async function previewArticle(a, kind) {
+  const close = toast('Ετοιμάζω την προεπισκόπηση…');
+  try {
+    const tpl = await template(kind, 'el');
+    let html = articlePage(Object.assign({}, a, { publishAt: null, status: 'live' }), kind, 'el', tpl);
+    html = await inlineForPreview(html, '../');
+    close();
+    openPreview(html, (a.el && a.el.title) || 'Προεπισκόπηση');
+  } catch (e) { close(); toast('Η προεπισκόπηση απέτυχε: ' + e.message, { kind: 'bad' }); }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΚΕΙΜΕΝΑ — το site μέσα σε πλαίσιο. Πατάτε ένα κείμενο, το αλλάζετε.
+
+   Το πλαίσιο δεν τρέχει κανένα script (ούτε του site): είναι μόνο
+   εικόνα της σελίδας, φτιαγμένη εδώ, στη συσκευή.
+   ═════════════════════════════════════════════════════════════════════ */
+
+let CSS_CACHE = null;
+async function siteCss() {
+  if (CSS_CACHE !== null) return CSS_CACHE;
+  const sha = (await ensureTree()).get('styles.css');
+  CSS_CACHE = sha ? await GH.blobText(sha) : '';
+  return CSS_CACHE;
+}
+
+const PREVIEW_CSS = `
+  html { scroll-behavior: auto; }
+  [data-t], [data-i] { outline: 1px dashed rgba(196,103,58,.45); outline-offset: 2px;
+    cursor: pointer; transition: background .12s, outline-color .12s; }
+  [data-t]:hover, [data-i]:hover { background: rgba(196,103,58,.12); outline: 2px solid #C4673A; }
+  [data-changed] { background: rgba(107,115,85,.14); outline: 2px solid #6B7355; }
+  [data-focus] { background: rgba(196,103,58,.2); outline: 3px solid #C4673A; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .site-notice { display: none; }
+  a { pointer-events: none; }
+  #editHint { position: fixed; left: 0; right: 0; top: 0; z-index: 99; background: #231D16; color: #F7F3EC;
+    font: 600 14px/1.4 system-ui; padding: 9px 14px; text-align: center; }
+  body { padding-top: 38px !important; }
+`;
+
+/* Φτιάχνει μια αυτοτελή σελίδα: στυλ μέσα, εικόνες με πλήρη διεύθυνση,
+   κανένα script. */
+async function inlineForPreview(html, prefix, opts) {
+  opts = opts || {};
+  const css = await siteCss();
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  html = html.replace(/<link\b[^>]*rel="stylesheet"[^>]*>/gi, '');
+  html = html.replace('</head>', '<style>' + css + '</style><style>' + PREVIEW_CSS + '</style></head>');
+  // σχετικές διευθύνσεις -> απόλυτες, ώστε να φορτώσουν μέσα στο πλαίσιο
+  html = html.replace(/(src|href)="((?:\.\.\/)*)((?:images|files)\/[^"]+|logo\.(?:svg|png))"/g,
+    (m, at, up, path) => {
+      const clean = decodeURI(path);
+      if (STORE.uploads[clean]) return at + '="data:image/*;base64,' + STORE.uploads[clean].b64 + '"';
+      return at + '="' + SITE + '/' + path + '"';
+    });
+  if (opts.hint) html = html.replace(/(<body[^>]*>)/i, '$1<div id="editHint">' + CORE.escText(opts.hint) + '</div>');
+  return html;
+}
+
+function openPreview(html, label) {
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  const frame = el('iframe', { src: url, sandbox: 'allow-same-origin', title: label || 'Προεπισκόπηση' });
+  const wrap = el('div', { class: 'frame-wrap', style: 'height:76vh' }, [frame]);
+  modal(label || 'Προεπισκόπηση', [wrap], [{ label: 'Κλείσιμο', value: true, kind: 'primary' }])
+    .then(() => URL.revokeObjectURL(url));
+}
+
+/* ── η οθόνη ───────────────────────────────────────────────────────── */
+SCREENS.texts = (host, arg) => {
+  arg = arg || {};
+  let page = arg.page || (arg.focus ? (pagesForKey(arg.focus)[0] || 'index') : 'index');
+
+  host.appendChild(el('h1', { text: 'Κείμενα' }));
+  host.appendChild(el('p', { class: 'muted', style: 'margin:6px 0 14px',
+    text: 'Πατήστε πάνω σε οποιοδήποτε κείμενο ή φωτογραφία της σελίδας για να το αλλάξετε.' }));
+
+  const sel = el('select', { 'aria-label': 'Σελίδα' });
+  for (const p of PAGES) sel.appendChild(el('option', { value: p, text: PAGE_NAMES[p] || p, selected: p === page || null }));
+
+  const frameWrap = el('div', { class: 'frame-wrap' });
+  const changedBox = el('div');
+
+  const load = async () => {
+    frameWrap.innerHTML = '';
+    frameWrap.appendChild(el('div', { class: 'center muted', style: 'padding:40px', text: 'Φορτώνω τη σελίδα…' }));
+    try {
+      const path = pathsFor(page, 'el');
+      const raw = await sitePage(path);
+      if (!raw) throw new Error('Δεν βρέθηκε η σελίδα.');
+      const withEdits = CORE.refill(raw, valuesFor(STORE.local, 'el', ''));
+      const html = await inlineForPreview(withEdits, '', { hint: 'Πατήστε ένα κείμενο για να το αλλάξετε' });
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      const frame = el('iframe', { src: url, sandbox: 'allow-same-origin', title: 'Προεπισκόπηση σελίδας' });
+      frame.addEventListener('load', () => {
+        URL.revokeObjectURL(url);
+        wireFrame(frame, page, load);
+        if (arg.focus) { focusInFrame(frame, arg.focus); arg.focus = null; }
+      });
+      frameWrap.innerHTML = '';
+      frameWrap.appendChild(frame);
+    } catch (e) {
+      frameWrap.innerHTML = '';
+      frameWrap.appendChild(el('div', { class: 'note bad', style: 'margin:16px',
+        text: e instanceof DesignTooOld ? DESIGN_OLD_MSG : ('Δεν μπόρεσα να φορτώσω τη σελίδα: ' + e.message) }));
+    }
+    renderChanged();
+  };
+
+  sel.addEventListener('change', () => { page = sel.value; load(); });
+
+  const renderChanged = () => {
+    changedBox.innerHTML = '';
+    const keys = Object.keys(STORE.local.text.el || {});
+    if (!keys.length) return;
+    const card = el('div', { class: 'card' }, [el('h3', { text: 'Κείμενα που αλλάξατε' })]);
+    for (const k of keys) {
+      card.appendChild(el('div', { class: 'row-item' }, [
+        el('div', { class: 'main' }, [
+          el('div', { class: 'ttl', text: plainText(STORE.get('el', k)).slice(0, 56) || '(κενό)' }),
+          el('div', { class: 'sub', text: whereOf(k) })
+        ]),
+        el('div', { class: 'acts' }, [
+          el('button', { class: 'btn ghost sm', type: 'button', text: 'Άνοιγμα',
+            onclick: () => { page = pagesForKey(k)[0] || page; sel.value = page; arg.focus = k; load(); } }),
+          el('button', { class: 'btn quiet', type: 'button', text: 'Επαναφορά',
+            onclick: () => {
+              const old = STORE.local.text.el[k];
+              STORE.reset('el', k); load(); refreshBar();
+              toast('Επανήλθε στο αρχικό.', { undo: () => { STORE.local.text.el[k] = old; load(); refreshBar(); } });
+            } })
+        ])
+      ]));
+    }
+    changedBox.appendChild(card);
+  };
+
+  host.appendChild(el('div', { class: 'frame-bar' }, [
+    el('span', { class: 'small muted', text: 'Σελίδα:' }), sel,
+    el('button', { class: 'btn ghost sm', type: 'button', text: 'Σταθερές φράσεις', onclick: () => go('phrases') })
+  ]));
+  host.appendChild(frameWrap);
+  host.appendChild(el('div', { class: 'spacer' }));
+  host.appendChild(changedBox);
+  load();
+};
+
+const DESIGN_OLD_MSG = 'Το σχέδιο του site είναι από παλιότερη έκδοση και η Διαχείριση δεν μπορεί '
+  + 'να το αλλάξει με ασφάλεια. Ειδοποιήστε τον Claude για να το ενημερώσει. Τίποτα δεν χάθηκε.';
+
+function wireFrame(frame, page, reload) {
+  let doc;
+  try { doc = frame.contentDocument; } catch (e) { return; }
+  if (!doc) return;
+  for (const n of doc.querySelectorAll('[data-t]')) {
+    if (STORE.isChanged('el', n.getAttribute('data-t'))) n.setAttribute('data-changed', '');
+  }
+  for (const n of doc.querySelectorAll('[data-i]')) {
+    if (STORE.local.images[n.getAttribute('data-i')]) n.setAttribute('data-changed', '');
+  }
+  doc.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    let n = e.target;
+    while (n && n !== doc.body && !n.getAttribute) n = n.parentNode;
+    const t = n && n.closest ? n.closest('[data-t]') : null;
+    const i = n && n.closest ? n.closest('[data-i]') : null;
+    if (t) editText(t.getAttribute('data-t'), t.getAttribute('data-tt') || 't', reload);
+    else if (i) { go('photos', { focus: i.getAttribute('data-i') }); }
+  }, true);
+}
+
+function focusInFrame(frame, key) {
+  try {
+    const doc = frame.contentDocument;
+    const n = doc.querySelector('[data-t="' + key.replace(/"/g, '') + '"], [data-i="' + key.replace(/"/g, '') + '"]');
+    if (!n) return;
+    n.setAttribute('data-focus', '');
+    n.scrollIntoView({ block: 'center' });
+  } catch (e) { /* ignore */ }
+}
+
+/* ── το παράθυρο αλλαγής ενός κειμένου ────────────────────────────── */
+async function editText(key, kind, reload) {
+  const orig = STORE.original('el', key);
+  const cur = STORE.get('el', key);
+  const changed = STORE.isChanged('el', key);
+
+  if (kind === 'l') {
+    return editList(key, reload);
+  }
+  const ta = el('textarea', { style: kind === 'h' ? 'min-height:150px' : 'min-height:84px' });
+  ta.value = htmlToPlain(typeof cur === 'string' ? cur : '');
+  const enInfo = (STORE.design.text.en || {})[key];
+
+  const buttons = [{ label: 'Άκυρο', value: null }];
+  if (changed) buttons.push({ label: 'Επαναφορά', value: 'reset', kind: 'danger' });
+  buttons.push({ label: 'Αποθήκευση', value: 'save', kind: 'primary' });
+
+  const r = await modal('Αλλαγή κειμένου', [
+    el('p', { class: 'small muted', style: 'margin-bottom:12px', text: whereOf(key) }),
+    el('div', { class: 'field' }, [ta]),
+    el('p', { class: 'tiny muted', text: kind === 'h'
+      ? 'Μπορείτε να αφήσετε κενή γραμμή για νέα παράγραφο μέσα στο ίδιο κείμενο.'
+      : 'Μία γραμμή. Για έντονα γράμματα γράψτε **έτσι**.' }),
+    changed ? el('details', { class: 'sec', style: 'margin-top:14px' }, [
+      el('summary', { text: 'Το αρχικό κείμενο' }),
+      el('div', { class: 'inner' }, [el('p', { class: 'small', text: plainText(orig) })])
+    ]) : null,
+    enInfo !== undefined ? el('p', { class: 'tiny muted', style: 'margin-top:10px',
+      text: 'Αγγλικά τώρα: ' + plainText(STORE.get('en', key) || '').slice(0, 90) } ) : null
+  ], buttons);
+
+  if (r === 'save') {
+    STORE.set('el', key, plainToHtml(ta.value, kind));
+    refreshBar(); reload && reload();
+    toast('Αποθηκεύτηκε. Πατήστε «Δημοσίευση στο site» όταν τελειώσετε.');
+  } else if (r === 'reset') {
+    const old = STORE.local.text.el[key];
+    STORE.reset('el', key); refreshBar(); reload && reload();
+    toast('Επανήλθε στο αρχικό.', { undo: () => { STORE.local.text.el[key] = old; refreshBar(); reload && reload(); } });
+  }
+}
+
+/* ── λίστες με ✓ ───────────────────────────────────────────────────── */
+async function editList(key, reload) {
+  const cur = STORE.get('el', key) || { items: [], pre: '' };
+  const items = (cur.items || []).slice();
+  const box = el('div');
+  const render = () => {
+    box.innerHTML = '';
+    items.forEach((it, i) => {
+      const inp = el('input', { type: 'text', value: htmlToPlain(it) });
+      inp.addEventListener('input', () => { items[i] = plainToHtml(inp.value, 'l'); });
+      box.appendChild(el('div', { class: 'row-item' }, [
+        el('div', { class: 'main' }, [inp]),
+        el('div', { class: 'acts' }, [
+          i > 0 && el('button', { class: 'btn quiet', type: 'button', text: '↑',
+            onclick: () => { const t = items[i - 1]; items[i - 1] = items[i]; items[i] = t; render(); } }),
+          items.length > 1 && el('button', { class: 'btn quiet', type: 'button', text: '×',
+            onclick: () => { items.splice(i, 1); render(); } })
+        ])
+      ]));
+    });
+    box.appendChild(el('button', { class: 'btn ghost sm', type: 'button', text: '+ Νέα γραμμή',
+      onclick: () => { items.push(''); render(); } }));
+  };
+  render();
+  const buttons = [{ label: 'Άκυρο', value: null }];
+  if (STORE.isChanged('el', key)) buttons.push({ label: 'Επαναφορά', value: 'reset', kind: 'danger' });
+  buttons.push({ label: 'Αποθήκευση', value: 'save', kind: 'primary' });
+  const r = await modal('Αλλαγή λίστας', [
+    el('p', { class: 'small muted', style: 'margin-bottom:10px', text: whereOf(key) }), box], buttons);
+  if (r === 'save') {
+    STORE.set('el', key, { items: items.filter(x => x.trim()), pre: cur.pre || '' });
+    refreshBar(); reload && reload(); toast('Αποθηκεύτηκε.');
+  } else if (r === 'reset') {
+    STORE.reset('el', key); refreshBar(); reload && reload(); toast('Επανήλθε στο αρχικό.');
+  }
+}
+
+/* Ο χρήστης βλέπει απλό κείμενο· το **έντονο** και οι αλλαγές γραμμής
+   γίνονται HTML μόνο στην αποθήκευση. */
+function htmlToPlain(h) {
+  return String(h || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>\s*<p>/gi, '\n\n')
+    .replace(/<\/?(strong|b)>/gi, '**')
+    .replace(/<\/?(em|i)>/gi, '*')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .trim();
+}
+function plainToHtml(t, kind) {
+  let s = CORE.escText(String(t || '').trim());
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\n/g, '<br>');
+  return CORE.sanitize(s, kind === 'h' ? 'h' : kind === 'l' ? 'l' : 't');
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ΦΩΤΟΓΡΑΦΙΕΣ ΣΕΛΙΔΩΝ · ΣΤΑΘΕΡΕΣ ΦΡΑΣΕΙΣ · ΑΓΓΛΙΚΑ · ΚΛΕΙΔΙ
+   ═════════════════════════════════════════════════════════════════════ */
+
+SCREENS.photos = (host, arg) => {
+  arg = arg || {};
+  host.appendChild(el('h1', { text: 'Φωτογραφίες' }));
+  host.appendChild(el('p', { class: 'muted', style: 'margin:6px 0 16px',
+    text: 'Όλες οι φωτογραφίες του site, ανά σελίδα. Πατήστε «Αλλαγή» για να ανεβάσετε άλλη.' }));
+
+  const byPage = {};
+  for (const key in (STORE.design.images.el || {})) {
+    const p = key.indexOf('ui.') === 0 ? 'ui' : key.split('.')[0];
+    (byPage[p] = byPage[p] || []).push(key);
+  }
+  const order = PAGES.filter(p => byPage[p]).concat(byPage.ui ? ['ui'] : []);
+  for (const p of order) {
+    const keys = byPage[p];
+    const nChanged = keys.filter(k => STORE.local.images[k]).length;
+    const open = arg.focus && keys.indexOf(arg.focus) !== -1;
+    const gal = el('div', { class: 'gal' });
+    for (const k of keys) gal.appendChild(photoTile(k, arg.focus === k));
+    host.appendChild(el('details', { class: 'sec', open: open || null }, [
+      el('summary', {}, [
+        el('span', { text: p === 'ui' ? 'Λογότυπο (σε όλες τις σελίδες)' : (PAGE_NAMES[p] || p) }),
+        el('span', { class: 'now', text: plural(keys.length, 'φωτογραφία', 'φωτογραφίες')
+          + (nChanged ? ' · ' + nChanged + ' αλλαγμένη' : '') })
+      ]),
+      el('div', { class: 'inner' }, [gal])
+    ]));
+  }
+};
+
+function photoTile(key, focus) {
+  const im = STORE.image(key);
+  const redraw = () => draw();
+  const alt = el('input', { type: 'text', value: im.alt_el || '', placeholder: 'Τι δείχνει' });
+  alt.addEventListener('change', () => { STORE.setImage(key, { alt_el: alt.value }); refreshBar(); });
+  return el('div', { class: 'it', style: focus ? 'outline:3px solid #C4673A' : null }, [
+    el('img', { src: imgUrl(im.src), alt: '', loading: 'lazy' }),
+    el('div', { class: 'c' }, [
+      el('div', { style: 'width:100%' }, [alt]),
+      el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
+        onclick: () => pickImage(r => { STORE.setImage(key, { src: r.src }); refreshBar(); redraw(); }) }),
+      im.changed && el('button', { class: 'btn quiet', type: 'button', text: 'Επαναφορά',
+        onclick: () => { const old = STORE.local.images[key]; STORE.resetImage(key); refreshBar(); redraw();
+          toast('Επανήλθε η αρχική.', { undo: () => { STORE.local.images[key] = old; refreshBar(); redraw(); } }); } })
+    ])
+  ]);
+}
+
+/* ── ΣΤΑΘΕΡΕΣ ΦΡΑΣΕΙΣ: μενού, κουμπιά, υποσέλιδο ──────────────────── */
+SCREENS.phrases = host => {
+  host.appendChild(el('h1', { text: 'Σταθερές φράσεις' }));
+  host.appendChild(el('p', { class: 'muted', style: 'margin:6px 0 16px',
+    text: 'Το μενού, τα κουμπιά και το υποσέλιδο. Μια αλλαγή εδώ ισχύει σε όλες τις σελίδες.' }));
+  const groups = [['ui.nav', 'Μενού'], ['ui.foot', 'Υποσέλιδο']];
+  for (const [prefix, label] of groups) {
+    const keys = Object.keys(STORE.design.text.el || {}).filter(k => k.indexOf(prefix) === 0).sort();
+    const card = el('div', { class: 'card' }, [el('h3', { text: label })]);
+    for (const k of keys) {
+      const v = STORE.get('el', k);
+      if (typeof v !== 'string') continue;
+      card.appendChild(el('div', { class: 'row-item' }, [
+        el('div', { class: 'main' }, [
+          el('div', { class: 'ttl', text: plainText(v) || '(κενό)' }),
+          STORE.isChanged('el', k) ? el('div', { class: 'sub', text: 'αλλαγμένο' }) : null
+        ]),
+        el('div', { class: 'acts' }, [
+          el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
+            onclick: () => editText(k, 't', () => draw()) })
+        ])
+      ]));
+    }
+    host.appendChild(card);
+  }
+};
+
+/* ── ΑΓΓΛΙΚΑ ───────────────────────────────────────────────────────── */
+SCREENS.translate = host => {
+  host.appendChild(el('h1', { text: 'Αγγλικά' }));
+  const missing = missingTranslations();
+  const edited = Object.keys(STORE.local.text.en || {});
+  if (!missing.length && !edited.length) {
+    host.appendChild(el('div', { class: 'note info',
+      text: 'Δεν έχετε αλλάξει ελληνικό κείμενο που να χρειάζεται μετάφραση.' }));
+  }
+  if (missing.length) {
+    host.appendChild(el('div', { class: 'note warn',
+      text: plural(missing.length, 'κείμενο που αλλάξατε δεν έχει', 'κείμενα που αλλάξατε δεν έχουν')
+        + ' ενημερωμένα αγγλικά. Το site λειτουργεί κανονικά — απλώς η αγγλική πλευρά δείχνει ακόμη το παλιό.' }));
+  }
+  const card = el('div', { class: 'card' });
+  const keys = Array.from(new Set(missing.concat(edited)));
+  for (const k of keys) {
+    const elv = plainText(STORE.get('el', k) || '');
+    const env = STORE.get('en', k) || '';
+    const input = el('textarea', { style: 'min-height:74px' });
+    input.value = htmlToPlain(env);
+    input.addEventListener('change', () => {
+      STORE.set('en', k, plainToHtml(input.value, (STORE.design.kind || {})[k] === 'h' ? 'h' : 't'));
+      refreshBar();
+    });
+    card.appendChild(el('div', { style: 'padding:14px 0;border-bottom:1px solid var(--border-soft)' }, [
+      el('div', { class: 'tiny muted', text: whereOf(k) }),
+      el('div', { class: 'pair', style: 'margin-top:8px' }, [
+        el('div', {}, [el('div', { class: 'lang', text: 'Ελληνικά' }),
+          el('p', { class: 'small', text: elv })]),
+        el('div', {}, [el('div', { class: 'lang' + (missing.indexOf(k) !== -1 ? ' needs-tr' : ''),
+          text: 'English' + (missing.indexOf(k) !== -1 ? ' — λείπει' : '') }), input])
+      ])
+    ]));
+  }
+  if (keys.length) host.appendChild(card);
+};
+
+/* ── ΤΟ ΚΛΕΙΔΙ ΜΟΥ ─────────────────────────────────────────────────── */
+SCREENS.account = host => {
+  const rec = loadKeys()[0] || {};
+  host.appendChild(el('h1', { text: 'Το κλειδί μου' }));
+  host.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'row-item' }, [
+      el('div', { class: 'main' }, [
+        el('div', { class: 'ttl', text: rec.name || (GH.login ? 'Κλειδί του ' + GH.login : 'Συνδεδεμένο κλειδί') }),
+        el('div', { class: 'sub', text: keyExpiryText(rec) + (rec.hint ? ' · αποτύπωμα ' + rec.hint : '') })
+      ])
+    ]),
+    el('p', { class: 'tiny muted', style: 'margin-top:8px',
+      text: 'Το ίδιο το κλειδί δεν εμφανίζεται ποτέ εδώ. Το αποτύπωμα είναι μόνο για να ξεχωρίζετε ποιο είναι.' })
+  ]));
+  if (STORE.repoPrivate === false) {
+    host.appendChild(el('div', { class: 'note warn' }, [
+      el('b', { text: 'Ο χώρος του site είναι δημόσιος. ' }),
+      el('span', { text: 'Τα πρόχειρα άρθρα και ο κάδος φαίνονται σε όποιον ψάξει τον κώδικα, '
+        + 'και το ιστορικό κρατιέται για πάντα — ακόμη κι αν σβήσετε κάτι. Προσοχή σε φωτογραφίες '
+        + 'ανηλίκων και σε προσωπικά δεδομένα.' })
+    ]));
+  }
+  host.appendChild(el('div', { class: 'note info' }, [
+    el('b', { text: 'Ασφάλεια: ' }),
+    el('span', { text: 'ενεργοποιήστε την επαλήθευση σε δύο βήματα (2FA) στον λογαριασμό σας στο GitHub. '
+      + 'Το κλειδί δίνει δικαίωμα να αλλάξει το site.' })
+  ]));
+  host.appendChild(el('details', { class: 'sec' }, [
+    el('summary', { text: 'Πώς φτιάχνω καινούργιο κλειδί' }),
+    el('div', { class: 'inner', html: KEY_HOWTO })
+  ]));
+  host.appendChild(el('div', { class: 'btn-row', style: 'margin-top:16px' }, [
+    el('button', { class: 'btn danger', type: 'button', text: 'Αποσύνδεση',
+      onclick: async () => {
+        if (dirty() && !await confirmBox('Υπάρχουν αδημοσίευτες αλλαγές',
+          'Αν αποσυνδεθείτε τώρα, θα χαθούν. Σίγουρα;', 'Αποσύνδεση', true)) return;
+        forgetKeys(); GH.signOut(); STORE.base = STORE.local = null;
+        stack = [{ name: 'signin' }]; draw();
+      } })
+  ]));
+};
+
+/* ═══════════════════════════ ΕΚΚΙΝΗΣΗ ═══════════════════════════════ */
+$('#back').addEventListener('click', back);
+$('#whoami').addEventListener('click', () => go('account'));
+
+$('#undoall').addEventListener('click', async () => {
+  const n = dirty();
+  if (!n) return;
+  if (!await confirmBox('Αναίρεση όλων;',
+    'Θα χαθούν και οι ' + n + ' αλλαγές που δεν έχετε δημοσιεύσει. Το site δεν αλλάζει.', 'Αναίρεση όλων', true)) return;
+  const snapshot = clone(STORE.local);
+  STORE.local = clone(STORE.base); STORE.uploads = {};
+  draw();
+  toast('Όλες οι αλλαγές αναιρέθηκαν.', { undo: () => { STORE.local = snapshot; draw(); } });
+});
+
+$('#publish').addEventListener('click', async () => {
+  const btn = $('#publish');
+  if (btn.disabled) return;
+  const n = dirty();
+  const warn = missingTranslations().length;
+  const ok = await confirmBox('Δημοσίευση στο site;',
+    plural(n, 'αλλαγή θα γίνει', 'αλλαγές θα γίνουν') + ' ορατ' + (n === 1 ? 'ή' : 'ές') + ' σε όλους.'
+    + (warn ? ' (' + plural(warn, 'κείμενο', 'κείμενα') + ' χωρίς αγγλικά — το site δουλεύει κανονικά.)' : ''),
+    'Δημοσίευση');
+  if (!ok) return;
+
+  btn.disabled = true;
+  const orig = btn.textContent;
+  let closeToast = toast('Ξεκινάω…');
+  const step = msg => { closeToast(); closeToast = toast(msg); };
+  try {
+    const r = await publishNow(step);
+    closeToast();
+    if (r.nothing) { toast('Δεν υπήρχε τίποτα καινούργιο να δημοσιευτεί.'); }
+    else {
+      await modal('Δημοσιεύτηκε!', [
+        el('p', { text: 'Σε 1–2 λεπτά θα φαίνεται στο site.' }),
+        el('p', { style: 'margin-top:12px' }, [
+          el('a', { class: 'btn ghost', href: SITE, target: '_blank', rel: 'noopener', text: 'Άνοιγμα του estia.live ↗' })
+        ])
+      ], [{ label: 'Εντάξει', value: true, kind: 'primary' }]);
+    }
+    CSS_CACHE = null;
+    draw();
+  } catch (e) {
+    closeToast();
+    const msg = e instanceof DesignTooOld ? DESIGN_OLD_MSG
+      : e instanceof GhError ? e.friendly : ('Η δημοσίευση δεν ολοκληρώθηκε: ' + e.message);
+    await modal('Δεν δημοσιεύτηκε', [
+      el('div', { class: 'note bad', text: msg }),
+      el('p', { class: 'small muted', text: 'Οι αλλαγές σας δεν χάθηκαν — είναι ακόμη εδώ. Το site έμεινε όπως ήταν.' })
+    ], [{ label: 'Εντάξει', value: true, kind: 'primary' }]);
+  } finally {
+    btn.disabled = false; btn.textContent = orig; refreshBar();
+  }
+});
+
+/* Προειδοποίηση αν φύγει κάποιος με αδημοσίευτες αλλαγές */
+window.addEventListener('beforeunload', e => {
+  if (GH.token && dirty()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* Το CORE είναι ο κοινός πυρήνας — ίδιος κώδικας με την πλευρά Python. */
+stack = [{ name: 'signin' }];
+draw();
+
+</script>
+</body>
+
+</html>
