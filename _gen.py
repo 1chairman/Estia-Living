@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# ΕΣΤΙΑ v2 — bilingual generator (EL -> v2/ , EN -> v2/en/)
+# ΕΣΤΙΑ — bilingual generator (EL -> ρίζα , EN -> en/)
 import os, sys, urllib.parse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
