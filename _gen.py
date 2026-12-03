@@ -69,6 +69,9 @@ UI = {
   'f_tag':'Συνεργατική διαβίωση για ανθρώπους 60+ στην Αθήνα. Αυτονομία, κοινότητα και ποιότητα ζωής.',
   'f_explore':'Εξερεύνηση','f_company':'Η ΕΣΤΙΑ','f_contact':'Επικοινωνία',
   'f_form':'Φόρμα επικοινωνίας','f_bottom':'© 2026 ΕΣΤΙΑ · Αθήνα · Συνεργατική Διαβίωση 60+',
+  'f_disclaimer':'Στην ΕΣΤΙΑ οι κοινότητες δεν αποτελούν μονάδες φροντίδας ή οίκο ευγηρίας, αλλά μια σύγχρονη πρόταση διαμονής και μια σύγχρονη μορφή συγκατοίκησης σε ένα όμορφο περιβάλλον.',
+  'f_cookies':'Αυτός ο ιστότοπος δεν χρησιμοποιεί cookies.',
+  'f_privacy':'Συλλέγουμε μόνο τα στοιχεία που συμπληρώνετε στη φόρμα επικοινωνίας και τα χρησιμοποιούμε αποκλειστικά για να επικοινωνήσουμε μαζί σας. Αν θέλετε να διαγράψουμε τα στοιχεία σας, στείλτε μας email στο estia.cohousing@gmail.com και θα το κάνουμε.',
  },
  'en': {
   'brand': 'ESTIA', 'brand_sub': 'LIVING TOGETHER',
@@ -81,6 +84,9 @@ UI = {
   'f_tag':'Co-living for people 60+ in Athens. Autonomy, community and quality of life.',
   'f_explore':'Explore','f_company':'Company','f_contact':'Contact',
   'f_form':'Contact form','f_bottom':'© 2026 ESTIA · Athens · Senior Co-Living 60+',
+  'f_disclaimer':'ESTIA\'s communities are not elderly-care units or nursing homes, but a modern form of accommodation and co-living in a beautiful setting.',
+  'f_cookies':'This website does not use cookies.',
+  'f_privacy':'We collect only the details you submit through the contact form, and use them solely to get back to you. If you would like your details deleted, email us at estia.cohousing@gmail.com and we will do so.',
  },
 }
 
@@ -207,6 +213,11 @@ def footer(lang, p):
     '          </div>\n'
     '        </div>\n'
     '      </div>\n'
+    '      <div class="footer-legal">\n'
+    '        <p>' + U['f_disclaimer'] + '</p>\n'
+    '        <p>' + U['f_privacy'] + '</p>\n'
+    '        <p>' + U['f_cookies'] + '</p>\n'
+    '      </div>\n'
     '      <div class="footer-bottom">\n'
     '        <p>' + U['f_bottom'] + '</p>\n'
     '        <p>estia.live</p>\n'
@@ -214,11 +225,16 @@ def footer(lang, p):
     '  <script src="' + p + 'script.js"></script>\n</body>\n\n</html>\n')
 
 # ============================================================ SHARED BLOCKS
-def hero(eyebrow, title_html, sub, ctas, vlabel, vsub="", vcls="", img=None, lang="el"):
-    visual = imgtag(img, vlabel, lang, vcls) if img else ph(vlabel, vsub, vcls)
+def hero(eyebrow, title_html, sub, ctas, vlabel, vsub="", vcls="", img=None, lang="el", img2=None, vlabel2=""):
+    if img and img2:
+        visual = ('<div class="hero-duo">' + imgtag(img, vlabel, lang, 'duo-back')
+                  + imgtag(img2, vlabel2, lang, 'duo-front') + '</div>')
+    else:
+        visual = imgtag(img, vlabel, lang, vcls) if img else ph(vlabel, vsub, vcls)
+    eyebrow_html = ('          <p class="eyebrow">' + eyebrow + '</p>\n') if eyebrow else ''
     return ('  <section class="hero">\n    <div class="wrap">\n      <div class="hero-grid">\n'
     '        <div class="reveal">\n'
-    '          <p class="eyebrow">' + eyebrow + '</p>\n'
+    + eyebrow_html +
     '          <h1 class="hero-title">' + title_html + '</h1>\n'
     '          <p class="hero-sub">' + sub + '</p>\n'
     '          <div class="hero-cta">' + ctas + '</div>\n'
@@ -245,11 +261,12 @@ CURRENT = ['index.html']  # set per page so nav lang-switch points to the twin
 def body_home(lang):
     EL = lang == 'el'
     if EL:
-        H = hero('Συνεργατική Διαβίωση · Αθήνα',
+        H = hero('',
             'Μετά τα 60,<br><em>η ζωή ανθίζει.</em>',
             'Αυτόνομη συστέγαση για ανθρώπους άνω των 60 — ένας ιδιωτικός χώρος, μέσα σε μια μικρή, δεμένη κοινότητα ανθρώπων που ταιριάζουν μεταξύ τους.',
             '<a href="membership.html" class="btn btn-primary">Γίνετε Μέλος</a> <a href="cohousing.html" class="btn btn-ghost">Γνωρίστε το μοντέλο</a>',
-            'Φωτογραφία hero', 'πραγματική φωτο κοινότητας / χώρου', img='images/κοινόχρηστος κτηρίου 2.jpg', lang=lang)
+            'Το εξωτερικό του κτιρίου της ΕΣΤΙΑ', '', img='images/building-exterior.jpg', lang=lang,
+            img2='images/common-building-1.jpg', vlabel2='Κοινόχρηστος χώρος υποδοχής')
         stats = [('10','Κάτοικοι ανά κοινότητα'),('55<span style="font-size:0.5em"> τ.μ.</span>','Συνολικός χώρος ανά άτομο'),
                  ('50+','Χρόνια cohousing διεθνώς'),('100%','All-inclusive μηνιαία συνδρομή')]
         mission_eye, mission_h = 'Η Αποστολή μας', 'Η μοναξιά δεν είναι <em>αναπόφευκτη.</em>'
@@ -260,23 +277,29 @@ def body_home(lang):
           (IC_BILL,'Κοινόχρηστα & Λογαριασμοί','Πλήρης κάλυψη ρεύματος, θέρμανσης, νερού και τηλεφωνίας. Καμία έκπληξη, καμία αγωνία.'),
           (IC_CLEAN,'Καθαριότητα','Επαγγελματικός καθαρισμός του διαμερίσματος κάθε εβδομάδα — το σπίτι πάντα φρέσκο.'),
           (IC_SOFA,'Κοινόχρηστοι Χώροι','Σαλόνι, βιβλιοθήκη, κήπος και χώρος για μπάρμπεκιου — εκεί όπου γεννιούνται οι φιλίες.'),
-          (IC_STETH,'Μηνιαία Επίσκεψη Γιατρού','Ο γιατρός έρχεται στο σπίτι. Τακτικός έλεγχος, συνταγογράφηση και προληπτική φροντίδα.'),
+          (IC_STETH,'Οικογενειακός γιατρός, μία φορά τον μήνα','Προαιρετικά, συντονίζουμε την επίσκεψη ενός οικογενειακού γιατρού μία ημέρα κάθε μήνα. Όποιος θέλει εξετάζεται στον χώρο του, το ίδιο απόγευμα με τους υπόλοιπους — γλιτώνοντας χρόνο, μετακινήσεις και κόστος.'),
           (IC_WIFI,'Υψηλές Ταχύτητες Σύνδεσης','Οπτική ίνα σε όλους τους χώρους — για να μένετε κοντά σε όσους αγαπάτε.'),
           (IC_SHIELD,'Διαρκής Υποστήριξη Ασφάλειας','Συστήματα προστασίας και ασφάλειας προσαρμοσμένα στις προσωπικές ανάγκες — γιατί η ασφάλεια δεν διαπραγματεύεται.'),
         ]
         vis_eye, vis_h = 'Το Όραμά μας', 'Να μεγαλώνεις σημαίνει <em>να συνδέεσαι βαθύτερα.</em>'
         pillars = [('Σύνδεση','Σχεδιάζουμε χώρους όπου οι τυχαίες συναντήσεις γίνονται φιλίες, και οι φιλίες οικογένεια.'),
-                   ('Αξιοπρέπεια','Κάθε κάτοικος είναι μέλος της κοινότητας — όχι ενοικιαστής, όχι ασθενής. Εδώ έχετε λόγο.'),
-                   ('Βιωσιμότητα','Οι άνθρωποι σε κάθε σπίτι ταιριάζουν μεταξύ τους. Αυτό είναι που κάνει μια κοινότητα να δουλεύει.')]
+                   ('Αξιοπρέπεια','Κάθε κάτοικος είναι ανεξάρτητος, και ταυτόχρονα μέλος μιας δραστήριας κοινότητας. Παράλληλα απολαμβάνει το σπίτι, τη ζεστασιά και τη δροσιά που αξίζει σε κάποιον που έχει δουλέψει μια ζωή.'),
+                   ('Κοινός σκοπός','Σε κάθε σπίτι συναντιώνται άνθρωποι που ταιριάζουν, με κοινά ενδιαφέροντα και ανάγκες. Αυτό είναι που κάνει μια κοινότητα να δουλεύει.')]
         cta = ('Θέλετε να μάθετε περισσότερα;','Αφήστε τα στοιχεία σας και θα επικοινωνήσουμε μαζί σας για να σας εξηγήσουμε αναλυτικά το μοντέλο, το κόστος και τις διαθέσιμες θέσεις.',
                '<a href="contact.html" class="btn btn-primary">Επικοινωνήστε μαζί μας</a> <a href="membership.html" class="btn btn-ghost">Δείτε πώς γίνεστε μέλος</a>')
         mvis = ('Κάτοικοι της ΕΣΤΙΑ στον κήπο της κοινότητας','')
+        intro_eye = 'ΕΣΤΙΑ — Ζούμε Μαζί'
+        intro_h = 'Ένας νέος τρόπος να ζείτε <em>μετά τα 60.</em>'
+        intro_p = ('<p>Η ΕΣΤΙΑ είναι μια σύγχρονη μορφή διαμονής και συγκατοίκησης για ανθρώπους άνω των 60. Ο καθένας ζει στο δικό του, πλήρως ιδιωτικό διαμέρισμα· γύρω του, κοινόχρηστοι χώροι και μια μικρή κοινότητα ανθρώπων που επέλεξε να ζει δίπλα του.</p>'
+                   '<p>Δεν είναι οίκος ευγηρίας ούτε μονάδα φροντίδας. Είναι ένα κανονικό σπίτι — με κοινή κουζίνα και τραπεζαρία, κήπο, χώρους για παρέα και δημιουργία — όπου η καθημερινότητα γίνεται πιο εύκολη και λιγότερο μοναχική. Οι υπηρεσίες, η συντήρηση και οι λογαριασμοί καλύπτονται με ένα ενιαίο μηνιαίο κόστος, ώστε να μένει χρόνος για αυτά που πραγματικά μετράνε.</p>'
+                   '<p>Κάθε κοινότητα συντίθεται με προσοχή, ώστε να βρεθείτε ανάμεσα σε ανθρώπους με κοινά ενδιαφέροντα, ρυθμό και αξίες.</p>')
     else:
-        H = hero('Co-Living · Athens',
+        H = hero('',
             'After 60,<br><em>life blossoms.</em>',
             'Independent co-living for people over 60 — your own private space, inside a small, close-knit community of people who truly fit together.',
             '<a href="membership.html" class="btn btn-primary">Become a Member</a> <a href="cohousing.html" class="btn btn-ghost">See the model</a>',
-            'Hero photo', 'real photo of the community / space', img='images/κοινόχρηστος κτηρίου 2.jpg', lang=lang)
+            'The exterior of the ESTIA building', '', img='images/building-exterior.jpg', lang=lang,
+            img2='images/common-building-1.jpg', vlabel2='A welcoming shared space')
         stats = [('10','Residents per community'),('55<span style="font-size:0.5em"> m²</span>','Total space per person'),
                  ('50+','Years of cohousing worldwide'),('100%','All-inclusive monthly fee')]
         mission_eye, mission_h = 'Our Mission', 'Loneliness is not <em>inevitable.</em>'
@@ -287,17 +310,22 @@ def body_home(lang):
           (IC_BILL,'Utilities & Bills','Full coverage of electricity, heating, water and telephony. No surprises, no worries.'),
           (IC_CLEAN,'Cleaning','Professional cleaning of your apartment every week — a home that always feels fresh.'),
           (IC_SOFA,'Shared Spaces','Lounge, library, garden and a barbecue area — where friendships are born.'),
-          (IC_STETH,'Monthly Doctor Visit','The doctor comes to you. Regular check-ups, prescriptions and preventive care.'),
+          (IC_STETH,'Family doctor, once a month','Optionally, we coordinate a visit from a family doctor one day each month. Anyone who wishes is seen in their own space, the same evening as the others — saving time, travel and cost.'),
           (IC_WIFI,'High-Speed Connectivity','Fibre throughout — so you stay close to the people you love.'),
           (IC_SHIELD,'Ongoing Safety Support','Protection and safety systems adapted to personal needs — because safety is non-negotiable.'),
         ]
         vis_eye, vis_h = 'Our Vision', 'Growing older means <em>connecting more deeply.</em>'
         pillars = [('Connection','We design spaces where chance encounters become friendships, and friendships become family.'),
-                   ('Dignity','Every resident is a member of the community — not a tenant, not a patient. Here, you have a voice.'),
-                   ('Sustainability','The people in each home genuinely fit together. That is what makes a community work.')]
+                   ('Dignity','Every resident is independent and, at the same time, part of an active community — enjoying the home, the warmth and the comfort that someone who has worked a lifetime deserves.'),
+                   ('Common purpose','In each home live people who suit one another, with shared interests and needs. That is what makes a community work.')]
         cta = ('Want to learn more?','Leave your details and we will get in touch to walk you through the model, the cost and the available places.',
                '<a href="contact.html" class="btn btn-primary">Get in touch</a> <a href="membership.html" class="btn btn-ghost">See how to join</a>')
         mvis = ('ESTIA residents in the community garden','')
+        intro_eye = 'ESTIA — Living Together'
+        intro_h = 'A new way to live <em>after 60.</em>'
+        intro_p = ('<p>ESTIA is a modern form of accommodation and shared living for people over 60. Each person lives in their own, fully private apartment; around them are shared spaces and a small community of people who have chosen to live alongside them.</p>'
+                   '<p>It is not a nursing home or a care unit. It is an ordinary home — with a shared kitchen and dining room, a garden, and spaces to gather and create — where daily life becomes easier and less lonely. Services, maintenance and bills are covered by a single monthly cost, so there is time left for what truly matters.</p>'
+                   '<p>Each community is put together with care, so that you find yourself among people who share your interests, your pace and your values.</p>')
 
     stats_html = ""
     for num, lab in stats:
@@ -311,6 +339,8 @@ def body_home(lang):
 
     return (H +
      '  <section class="section tight cream">\n    <div class="wrap">\n      <div class="stats">\n' + stats_html + '      </div>\n    </div>\n  </section>\n\n'
+     '  <section class="section warm">\n    <div class="wrap">\n' + sechead(intro_eye, intro_h) +
+     '      <div class="prose intro-prose reveal">' + intro_p + '</div>\n    </div>\n  </section>\n\n'
      '  <section class="section">\n    <div class="wrap">\n      <div class="split">\n'
      '        <div class="split-text reveal">\n          <p class="eyebrow">' + mission_eye + '</p>\n'
      '          <h2 class="h-lg">' + mission_h + '</h2>\n'

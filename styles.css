@@ -266,6 +266,8 @@ a { color: inherit; }
 .footer-col h4 { font-family: 'Manrope', sans-serif; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.1rem; }
 .footer-col a { display: block; font-size: 0.88rem; color: var(--mid); text-decoration: none; margin-bottom: 0.65rem; transition: color .2s; }
 .footer-col a:hover { color: var(--terracotta); }
+.footer-legal { border-top: 1px solid var(--border-soft); margin-top: 1.5rem; padding-top: 1.3rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.footer-legal p { font-size: 0.74rem; line-height: 1.6; color: var(--muted); max-width: 95ch; margin: 0; }
 .footer-bottom { border-top: 1px solid var(--border); padding-top: 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
 .footer-bottom p { font-size: 0.78rem; color: var(--muted); }
 .footer-bottom .socials .social { color: var(--muted); }
@@ -279,6 +281,7 @@ a { color: inherit; }
    ============================================================ */
 @media (max-width: 1180px) {
   .nav-links, .nav-divider, .socials { display: none; }
+  .nav-side { margin-left: auto; }
   .hamburger { display: flex; }
   .nav-links.open .nav-contact-m { display: block; margin-top: 0.3rem; border-top: 1px solid var(--border-soft); padding-top: 0.6rem; color: var(--terracotta); font-weight: 500; }
   .nav-links.open {
@@ -478,6 +481,10 @@ a.info-row:hover { color: var(--terracotta); }
 .ph-img.wide { aspect-ratio: 16 / 9; }
 .gallery .ph-img { aspect-ratio: 4 / 3; }
 .hero-visual .ph-img { box-shadow: 0 30px 70px -30px rgba(30,26,20,0.28); }
+.hero-duo { position: relative; }
+.hero-duo .duo-back { width: 80%; box-shadow: 0 28px 60px -28px rgba(30,26,20,0.24); }
+.hero-duo .duo-front { position: absolute; right: 0; bottom: 0; width: 52%; border: 6px solid var(--white); box-shadow: 0 24px 50px -18px rgba(30,26,20,0.42); }
+.intro-prose { max-width: 70ch; }
 
 /* ── Faint circles in the background (hero + CTA band), from "Ροή" ── */
 .hero > .wrap, .cta-band > .wrap { position: relative; z-index: 1; }
