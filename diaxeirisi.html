@@ -1798,7 +1798,7 @@ function searchAll(q) {
     if (CORE.fold(cur).indexOf(q) === -1) continue;
     if (seen.has(key)) continue; seen.add(key);
     out.push({ label: plainText(cur).slice(0, 70) || '(κενό)', where: whereOf(key),
-               go: () => go('texts', { focus: key, mode: 'frame' }) });
+               go: () => go('texts', { focus: key }) });
   }
   for (const kind of ['news', 'blog']) {
     for (const a of STORE.articles(kind)) {
@@ -2242,23 +2242,37 @@ async function siteCss() {
 
 const PREVIEW_CSS = `
   html { scroll-behavior: auto; }
-  [data-t], [data-i] { outline: 1px dashed rgba(196,103,58,.45); outline-offset: 2px;
-    cursor: pointer; transition: background .12s, outline-color .12s; }
-  [data-t]:hover, [data-i]:hover { background: rgba(196,103,58,.12); outline: 2px solid #C4673A; }
-  [data-changed] { background: rgba(107,115,85,.14); outline: 2px solid #6B7355; }
-  [data-focus] { background: rgba(196,103,58,.2); outline: 3px solid #C4673A; }
   .reveal { opacity: 1 !important; transform: none !important; }
   .site-notice { display: none; }
   /* Οι σύνδεσμοι δεν πρέπει να σε πετάνε σε άλλη σελίδα — αυτό το κρατάει ο
      κώδικας (preventDefault), ΟΧΙ το CSS. Ένα pointer-events:none εδώ θα
      έκανε αδύνατη και την επεξεργασία τους. */
   a { cursor: pointer; }
-  /* Ό,τι είναι επεξεργάσιμο πρέπει να φτάνει το κλικ, ακόμη κι αν το σχέδιο
-     το έχει βάλει κάτω από κάτι άλλο ή το κρύβει σε υπομενού. */
-  [data-t], [data-i] { pointer-events: auto !important; position: relative; z-index: 2; }
-  #editHint { position: fixed; left: 0; right: 0; top: 0; z-index: 99; background: #231D16; color: #F7F3EC;
-    font: 600 14px/1.4 system-ui; padding: 9px 14px; text-align: center; }
-  body { padding-top: 38px !important; }
+
+  /* ── ΜΕ ΤΗΝ ΕΠΕΞΕΡΓΑΣΙΑ ΑΝΟΙΧΤΗ ── */
+  html[data-edit="on"] [data-t], html[data-edit="on"] [data-i] {
+    outline: 1px dashed rgba(196,103,58,.45); outline-offset: 2px; cursor: pointer;
+    pointer-events: auto !important; position: relative; z-index: 2;
+    transition: background .12s, outline-color .12s;
+  }
+  html[data-edit="on"] [data-t]:hover, html[data-edit="on"] [data-i]:hover {
+    background: rgba(196,103,58,.12); outline: 2px solid #C4673A;
+  }
+  html[data-edit="on"] [data-changed] { background: rgba(107,115,85,.14); outline: 2px solid #6B7355; }
+  html[data-edit="on"] [data-focus] { background: rgba(196,103,58,.2); outline: 3px solid #C4673A; }
+  html[data-edit="on"] #editHint { display: block; }
+  html[data-edit="on"] body { padding-top: 38px !important; }
+
+  /* ── ΜΕ ΤΗΝ ΕΠΕΞΕΡΓΑΣΙΑ ΚΛΕΙΣΤΗ: ακριβώς όπως το βλέπει ο επισκέπτης ──
+     Εδώ δεν μηδενίζουμε ΤΙΠΟΤΑ: κάθε σημάδι της επεξεργασίας μπαίνει μόνο
+     κάτω από [data-edit="on"], οπότε φεύγει από μόνο του. Ένα
+     «background: none» εδώ θα έσβηνε και το χρώμα των κουμπιών, και η
+     προεπισκόπηση θα έδειχνε κάτι που δεν υπάρχει. */
+  html[data-edit="off"] #editHint { display: none; }
+  html[data-edit="off"] [data-t], html[data-edit="off"] [data-i] { cursor: default; }
+
+  #editHint { position: fixed; left: 0; right: 0; top: 0; z-index: 99; background: #231D16;
+    color: #F7F3EC; font: 600 14px/1.4 system-ui; padding: 9px 14px; text-align: center; }
 `;
 
 /* Φτιάχνει μια αυτοτελή σελίδα: στυλ μέσα, εικόνες με πλήρη διεύθυνση,
@@ -2276,7 +2290,8 @@ async function inlineForPreview(html, prefix, opts) {
       if (STORE.uploads[clean]) return at + '="data:image/*;base64,' + STORE.uploads[clean].b64 + '"';
       return at + '="' + SITE + '/' + path + '"';
     });
-  if (opts.hint) html = html.replace(/(<body[^>]*>)/i, '$1<div id="editHint">' + CORE.escText(opts.hint) + '</div>');
+  html = html.replace(/<html/i, '<html data-edit="on"');
+  html = html.replace(/(<body[^>]*>)/i, '$1<div id="editHint">Πατήστε ένα κείμενο για να το αλλάξετε</div>');
   return html;
 }
 
@@ -2289,44 +2304,47 @@ function openPreview(html, label) {
 }
 
 /* ── η οθόνη ───────────────────────────────────────────────────────── */
-/* Δύο τρόποι για το ίδιο πράγμα:
-   «Πάνω στη σελίδα» δείχνει πού βρίσκεται το κάθε κείμενο, αλλά εξαρτάται
-   από το σχέδιο — ένα κείμενο κρυμμένο σε υπομενού δεν πατιέται.
-   «Λίστα» τα δείχνει όλα, πάντα. Είναι η σίγουρη διαδρομή. */
+/* Μία σελίδα, ένας διακόπτης. Με την επεξεργασία ανοιχτή βλέπετε τι
+   αλλάζει· με κλειστή, ακριβώς ό,τι θα δει ο επισκέπτης. Οι αλλαγές
+   μπαίνουν στη σελίδα την ίδια στιγμή, χωρίς να ξαναφορτώσει τίποτα. */
 SCREENS.texts = (host, arg) => {
   arg = arg || {};
   let page = arg.page || (arg.focus ? (pagesForKey(arg.focus)[0] || 'index') : 'index');
-  let mode = arg.mode || 'list';
-  let pageHtml = null;
+  let editing = arg.editing !== false;
+  let raw = null, frame = null;
 
   host.appendChild(el('h1', { text: 'Κείμενα' }));
-  host.appendChild(el('p', { class: 'muted', style: 'margin:6px 0 14px',
-    text: 'Διαλέξτε σελίδα και αλλάξτε όποιο κείμενο θέλετε.' }));
 
   const sel = el('select', { 'aria-label': 'Σελίδα' });
-  for (const p of PAGES) sel.appendChild(el('option', { value: p, text: PAGE_NAMES[p] || p, selected: p === page || null }));
+  for (const pg of PAGES) sel.appendChild(el('option', { value: pg, text: PAGE_NAMES[pg] || pg, selected: pg === page || null }));
+  sel.addEventListener('change', () => { page = sel.value; raw = null; load(); });
 
-  const tabList = el('button', { class: 'btn sm', type: 'button', text: 'Λίστα' });
-  const tabFrame = el('button', { class: 'btn sm', type: 'button', text: 'Πάνω στη σελίδα' });
-  const paintTabs = () => {
-    tabList.className = 'btn sm ' + (mode === 'list' ? 'primary' : 'ghost');
-    tabFrame.className = 'btn sm ' + (mode === 'frame' ? 'primary' : 'ghost');
+  const toggle = el('button', { class: 'btn sm', type: 'button' });
+  const paint = () => {
+    toggle.className = 'btn sm ' + (editing ? 'primary' : 'ghost');
+    toggle.textContent = editing ? '✓ Επεξεργασία ανοιχτή' : 'Επεξεργασία κλειστή';
+    toggle.setAttribute('aria-pressed', editing ? 'true' : 'false');
+    if (frame && frame.contentDocument)
+      frame.contentDocument.documentElement.setAttribute('data-edit', editing ? 'on' : 'off');
+    hint.textContent = editing
+      ? 'Πατήστε οποιοδήποτε κείμενο μέσα στη σελίδα για να το αλλάξετε.'
+      : 'Έτσι φαίνεται η σελίδα στους επισκέπτες. Οι αλλαγές σας είναι ήδη μέσα.';
   };
-  tabList.addEventListener('click', () => { mode = 'list'; paintTabs(); render(); });
-  tabFrame.addEventListener('click', () => { mode = 'frame'; paintTabs(); render(); });
-  paintTabs();
+  toggle.addEventListener('click', () => { editing = !editing; paint(); });
 
-  const body = el('div');
+  const hint = el('p', { class: 'small muted', style: 'margin:0 0 10px' });
+  const wrap = el('div', { class: 'frame-wrap' });
+  const listBox = el('div');
   const changedBox = el('div');
-
-  sel.addEventListener('change', () => { page = sel.value; pageHtml = null; render(); });
 
   host.appendChild(el('div', { class: 'frame-bar' }, [
     el('span', { class: 'small muted', text: 'Σελίδα:' }), sel,
-    el('span', { style: 'flex:1' }), tabList, tabFrame
+    el('span', { style: 'flex:1' }), toggle
   ]));
-  host.appendChild(body);
+  host.appendChild(hint);
+  host.appendChild(wrap);
   host.appendChild(el('div', { class: 'spacer' }));
+  host.appendChild(listBox);
   host.appendChild(el('p', {}, [
     el('button', { class: 'btn ghost sm', type: 'button', text: 'Μενού, κουμπιά και υποσέλιδο →',
       onclick: () => go('phrases') })
@@ -2334,109 +2352,94 @@ SCREENS.texts = (host, arg) => {
   host.appendChild(el('div', { class: 'spacer' }));
   host.appendChild(changedBox);
 
-  async function loadPage() {
-    if (pageHtml) return pageHtml;
-    const raw = await sitePage(pathsFor(page, 'el'));
-    if (!raw) throw new Error('Δεν βρέθηκε η σελίδα.');
-    return (pageHtml = raw);
-  }
-
-  async function render() {
-    body.innerHTML = '';
-    body.appendChild(el('p', { class: 'center muted', style: 'padding:30px', text: 'Φορτώνω…' }));
+  /* ── φόρτωση της σελίδας στο πλαίσιο ─────────────────────────────── */
+  async function load() {
+    wrap.innerHTML = '';
+    wrap.appendChild(el('div', { class: 'center muted', style: 'padding:40px', text: 'Φορτώνω τη σελίδα…' }));
     try {
-      const raw = await loadPage();
-      body.innerHTML = '';
-      if (mode === 'list') renderList(raw);
-      else await renderFrame(raw);
+      raw = await sitePage(pathsFor(page, 'el'));
+      if (!raw) throw new Error('Δεν βρέθηκε η σελίδα.');
+      const withEdits = CORE.refill(raw, valuesFor(STORE.local, 'el', ''));
+      const html = await inlineForPreview(withEdits, '');
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      const f = el('iframe', { src: url, sandbox: 'allow-same-origin', title: 'Η σελίδα σας' });
+      f.addEventListener('load', () => {
+        URL.revokeObjectURL(url);
+        frame = f;
+        wireFrame(f, () => editing, afterEdit);
+        paint();
+        if (arg.focus) { focusInFrame(f, arg.focus); arg.focus = null; }
+      });
+      wrap.innerHTML = '';
+      wrap.appendChild(f);
     } catch (e) {
-      body.innerHTML = '';
-      body.appendChild(el('div', { class: 'note bad',
+      wrap.innerHTML = '';
+      wrap.appendChild(el('div', { class: 'note bad', style: 'margin:16px',
         text: e instanceof DesignTooOld ? DESIGN_OLD_MSG : ('Δεν μπόρεσα να φορτώσω τη σελίδα: ' + e.message) }));
     }
+    renderList();
     renderChanged();
   }
 
-  /* ── Λίστα: κάθε κείμενο της σελίδας, με τη σειρά που εμφανίζεται ──── */
-  function renderList(raw) {
+  /* ── μετά από κάθε αλλαγή: μπαίνει αμέσως στη σελίδα ─────────────── */
+  function afterEdit(key) {
+    liveUpdate(frame, key);
+    renderList();
+    renderChanged();
+    refreshBar();
+  }
+
+  /* ── η λίστα: για ό,τι δεν πατιέται (υπομενού, στοιχεία κινητού) ──── */
+  function renderList() {
+    listBox.innerHTML = '';
+    if (!raw) return;
     const kinds = CORE.kinds(raw);
     const keys = Object.keys(kinds).filter(k => kinds[k] !== 'img' && k.indexOf('ui.') !== 0);
-    if (!keys.length) {
-      body.appendChild(el('div', { class: 'note info', text: 'Αυτή η σελίδα δεν έχει επεξεργάσιμα κείμενα.' }));
-      return;
-    }
-    const search = el('input', { type: 'text', placeholder: 'Αναζήτηση μέσα στη σελίδα…', autocomplete: 'off' });
+    if (!keys.length) return;
     const rows = el('div');
+    const search = el('input', { type: 'text', placeholder: 'Αναζήτηση μέσα στη σελίδα…', autocomplete: 'off' });
     const draw = () => {
       const q = CORE.fold(search.value.trim());
       rows.innerHTML = '';
-      let card = null, shown = 0;
+      let shown = 0;
       for (const key of keys) {
-        const kind = kinds[key];
-        const val = STORE.get('el', key);
-        const text = kind === 'l'
-          ? ((val && val.items) || []).map(plainText).join(' · ')
-          : plainText(val || '');
+        const kind = kinds[key], val = STORE.get('el', key);
+        const text = kind === 'l' ? ((val && val.items) || []).map(plainText).join(' · ') : plainText(val || '');
         if (q && CORE.fold(text).indexOf(q) === -1) continue;
-        // κάθε επικεφαλίδα ξεκινά νέα ομάδα — έτσι η λίστα διαβάζεται σαν τη σελίδα
-        if (!q && /\.(h1|h2|h3)\.\d+$/.test(key)) {
-          card = el('div', { class: 'card' }, [el('h3', { text: text.slice(0, 70) || '(κενός τίτλος)' })]);
-          rows.appendChild(card);
-          card.appendChild(rowFor(key, kind, text, true));
-          shown++;
-          continue;
-        }
-        if (!card) { card = el('div', { class: 'card' }); rows.appendChild(card); }
-        card.appendChild(rowFor(key, kind, text, false));
         shown++;
+        rows.appendChild(el('div', { class: 'row-item' }, [
+          el('div', { class: 'main' }, [
+            el('div', { class: 'ttl', text: text.slice(0, 80) || '(κενό)' }),
+            el('div', { class: 'sub' }, [
+              el('span', { text: { t: 'Τίτλος', h: 'Παράγραφος', l: 'Λίστα' }[kind] || 'Κείμενο' }),
+              STORE.isChanged('el', key) ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'αλλαγμένο' }) : null
+            ])
+          ]),
+          el('div', { class: 'acts' }, [
+            el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
+              onclick: () => { focusInFrame(frame, key); editText(key, kind, () => afterEdit(key)); } })
+          ])
+        ]));
       }
-      if (!shown) rows.appendChild(el('p', { class: 'muted center', style: 'padding:24px', text: 'Κανένα κείμενο δεν ταιριάζει.' }));
+      if (!shown) rows.appendChild(el('p', { class: 'muted center', style: 'padding:20px', text: 'Κανένα κείμενο δεν ταιριάζει.' }));
     };
     search.addEventListener('input', draw);
-    body.appendChild(el('div', { class: 'search' }, [el('span', { class: 'ico', text: '⌕' }), search]));
-    body.appendChild(rows);
     draw();
-
-    function rowFor(key, kind, text, isHead) {
-      const changed = STORE.isChanged('el', key);
-      const label = { t: 'Τίτλος', h: 'Παράγραφος', l: 'Λίστα' }[kind] || 'Κείμενο';
-      return el('div', { class: 'row-item' }, [
-        el('div', { class: 'main' }, [
-          el('div', { class: 'ttl', style: isHead ? 'font-weight:500;color:var(--muted);font-size:.9rem' : null,
-            text: isHead ? label : (text.slice(0, 80) || '(κενό)') }),
-          el('div', { class: 'sub' }, [
-            el('span', { text: isHead ? '' : label }),
-            changed ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'αλλαγμένο' }) : null
-          ])
-        ]),
-        el('div', { class: 'acts' }, [
-          el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
-            onclick: () => editText(key, kind, () => { pageHtml = null; render(); }) })
-        ])
-      ]);
-    }
+    listBox.appendChild(el('details', { class: 'sec' }, [
+      el('summary', {}, [
+        el('span', { text: 'Όλα τα κείμενα της σελίδας' }),
+        el('span', { class: 'now', text: plural(keys.length, 'κείμενο', 'κείμενα') })
+      ]),
+      el('div', { class: 'inner' }, [
+        el('p', { class: 'small muted', style: 'margin-bottom:10px',
+          text: 'Χρήσιμο για κείμενα που δεν πατιούνται πάνω στη σελίδα — π.χ. σε υπομενού ή σε στοιχεία που φαίνονται μόνο στο κινητό.' }),
+        el('div', { class: 'search' }, [el('span', { class: 'ico', text: '⌕' }), search]),
+        rows
+      ])
+    ]));
   }
 
-  /* ── Πάνω στη σελίδα ────────────────────────────────────────────────── */
-  async function renderFrame(raw) {
-    const wrap = el('div', { class: 'frame-wrap' });
-    body.appendChild(el('p', { class: 'small muted', style: 'margin-bottom:10px',
-      text: 'Πατήστε ένα κείμενο για να το αλλάξετε. Αν κάποιο δεν πατιέται (π.χ. είναι σε υπομενού), '
-          + 'χρησιμοποιήστε τη «Λίστα».' }));
-    body.appendChild(wrap);
-    const withEdits = CORE.refill(raw, valuesFor(STORE.local, 'el', ''));
-    const html = await inlineForPreview(withEdits, '', { hint: 'Πατήστε ένα κείμενο για να το αλλάξετε' });
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    const frame = el('iframe', { src: url, sandbox: 'allow-same-origin', title: 'Προεπισκόπηση σελίδας' });
-    frame.addEventListener('load', () => {
-      URL.revokeObjectURL(url);
-      wireFrame(frame, page, () => { pageHtml = null; render(); });
-      if (arg.focus) { focusInFrame(frame, arg.focus); arg.focus = null; }
-    });
-    wrap.appendChild(frame);
-  }
-
-  /* ── τι άλλαξε ήδη ──────────────────────────────────────────────────── */
+  /* ── τι έχει αλλάξει συνολικά ─────────────────────────────────────── */
   function renderChanged() {
     changedBox.innerHTML = '';
     const keys = Object.keys(STORE.local.text.el || {});
@@ -2449,13 +2452,17 @@ SCREENS.texts = (host, arg) => {
           el('div', { class: 'sub', text: whereOf(k) })
         ]),
         el('div', { class: 'acts' }, [
-          el('button', { class: 'btn ghost sm', type: 'button', text: 'Άνοιγμα',
-            onclick: () => { page = pagesForKey(k)[0] || page; sel.value = page; pageHtml = null; arg.focus = k; render(); } }),
+          el('button', { class: 'btn ghost sm', type: 'button', text: 'Δείτε το',
+            onclick: () => {
+              const pg = pagesForKey(k)[0];
+              if (pg && pg !== page) { page = pg; sel.value = pg; raw = null; arg.focus = k; load(); }
+              else focusInFrame(frame, k);
+            } }),
           el('button', { class: 'btn quiet', type: 'button', text: 'Επαναφορά',
             onclick: () => {
               const old = STORE.local.text.el[k];
-              STORE.reset('el', k); pageHtml = null; render(); refreshBar();
-              toast('Επανήλθε στο αρχικό.', { undo: () => { STORE.local.text.el[k] = old; pageHtml = null; render(); refreshBar(); } });
+              STORE.reset('el', k); afterEdit(k);
+              toast('Επανήλθε στο αρχικό.', { undo: () => { STORE.local.text.el[k] = old; afterEdit(k); } });
             } })
         ])
       ]));
@@ -2463,24 +2470,50 @@ SCREENS.texts = (host, arg) => {
     changedBox.appendChild(card);
   }
 
-  render();
+  paint();
+  load();
 };
+
+/* Γράφει μια αλλαγή κατευθείαν μέσα στη σελίδα που βλέπετε — χωρίς
+   ξαναφόρτωμα, ώστε να μη χαθεί η θέση σας και να φανεί αμέσως. */
+function liveUpdate(frame, key) {
+  if (!frame) return;
+  let doc;
+  try { doc = frame.contentDocument; } catch (e) { return; }
+  if (!doc) return;
+  const v = STORE.get('el', key);
+  const changed = STORE.isChanged('el', key);
+  for (const n of doc.querySelectorAll('[data-t="' + CSS.escape(key) + '"]')) {
+    const kind = n.getAttribute('data-tt') || 't';
+    if (kind === 'l') {
+      if (!v || !Array.isArray(v.items)) continue;
+      const pre = v.pre || '';
+      n.innerHTML = v.items.map(it => '<li>' + pre + CORE.sanitize(it, 'l') + '</li>').join('');
+    } else if (typeof v === 'string') {
+      const [pre, , post] = CORE.splitShell(n.innerHTML);
+      n.innerHTML = pre + CORE.sanitize(v, kind) + post;
+    }
+    if (changed) n.setAttribute('data-changed', ''); else n.removeAttribute('data-changed');
+  }
+}
 
 const DESIGN_OLD_MSG = 'Το σχέδιο του site είναι από παλιότερη έκδοση και η Διαχείριση δεν μπορεί '
   + 'να το αλλάξει με ασφάλεια. Ειδοποιήστε τον Claude για να το ενημερώσει. Τίποτα δεν χάθηκε.';
 
-function wireFrame(frame, page, reload) {
+function wireFrame(frame, isEditing, onEdited) {
   let doc;
   try { doc = frame.contentDocument; } catch (e) { return; }
   if (!doc) return;
   for (const n of doc.querySelectorAll('[data-t]')) {
     if (STORE.isChanged('el', n.getAttribute('data-t'))) n.setAttribute('data-changed', '');
   }
+  const live = () => isEditing();
   for (const n of doc.querySelectorAll('[data-i]')) {
     if (STORE.local.images[n.getAttribute('data-i')]) n.setAttribute('data-changed', '');
   }
   const onClick = e => {
     e.preventDefault(); e.stopPropagation();
+    if (!live()) return;            // κλειστή επεξεργασία: απλή προεπισκόπηση
     let n = e.target;
     while (n && n !== doc.body && !n.getAttribute) n = n.parentNode;
     let t = n && n.closest ? n.closest('[data-t]') : null;
@@ -2494,8 +2527,10 @@ function wireFrame(frame, page, reload) {
         if (t || i) break;
       }
     }
-    if (t) editText(t.getAttribute('data-t'), t.getAttribute('data-tt') || 't', reload);
-    else if (i) go('photos', { focus: i.getAttribute('data-i') });
+    if (t) {
+      const k = t.getAttribute('data-t');
+      editText(k, t.getAttribute('data-tt') || 't', () => onEdited(k));
+    } else if (i) go('photos', { focus: i.getAttribute('data-i') });
   };
   doc.addEventListener('click', onClick, true);
   // Escape μέσα στο πλαίσιο = κλείσιμο του παραθύρου που άνοιξε από εδώ
