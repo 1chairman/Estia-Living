@@ -14,7 +14,7 @@
     img-src 'self' data: blob: https://estia.live https://*.githubusercontent.com;
     font-src 'self' data: https://fonts.gstatic.com;
     connect-src https://api.github.com https://estia.live 'self';
-    frame-src blob:;
+    frame-src 'self';
     form-action 'none';
     base-uri 'none';
     object-src 'none'">
@@ -2280,8 +2280,15 @@ const PREVIEW_CSS = `
 async function inlineForPreview(html, prefix, opts) {
   opts = opts || {};
   const css = await siteCss();
+  // Το πλαίσιο δεν είναι πια sandboxed (το Safari δεν μας άφηνε να το
+  // διαβάσουμε), οπότε καθαρίζουμε εμείς ό,τι θα μπορούσε να εκτελεστεί.
   html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*\/?>/gi, '');
   html = html.replace(/<link\b[^>]*rel="stylesheet"[^>]*>/gi, '');
+  html = html.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  html = html.replace(/(href|src|action)\s*=\s*"\s*javascript:[^"]*"/gi, '$1="#"');
+  html = html.replace(/<(iframe|object|embed|form)\b/gi, '<div data-was="$1"');
+  html = html.replace(/<\/(iframe|object|embed|form)>/gi, '</div>');
   html = html.replace('</head>', '<style>' + css + '</style><style>' + PREVIEW_CSS + '</style></head>');
   // σχετικές διευθύνσεις -> απόλυτες, ώστε να φορτώσουν μέσα στο πλαίσιο
   html = html.replace(/(src|href)="((?:\.\.\/)*)((?:images|files)\/[^"]+|logo\.(?:svg|png))"/g,
@@ -2295,12 +2302,30 @@ async function inlineForPreview(html, prefix, opts) {
   return html;
 }
 
+/* Γράφει τη σελίδα μέσα στο πλαίσιο απευθείας.
+
+   Γιατί όχι blob: με sandbox, που είναι η «καθαρή» λύση: το Safari
+   θεωρεί ένα sandboxed blob: πλαίσιο ξένης προέλευσης, οπότε η
+   Διαχείριση δεν μπορεί ούτε να διαβάσει τι έχει μέσα ούτε να πιάσει
+   τα κλικ — τα κείμενα απλώς δεν άνοιγαν. Ένα πλαίσιο χωρίς διεύθυνση
+   ανήκει στη σελίδα μας παντού, και το περιεχόμενο είναι ήδη
+   καθαρισμένο από οτιδήποτε εκτελέσιμο. */
+function writeIntoFrame(frame, html) {
+  let doc = null;
+  try { doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document); }
+  catch (e) { doc = null; }
+  if (!doc) return null;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  return doc;
+}
+
 function openPreview(html, label) {
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-  const frame = el('iframe', { src: url, sandbox: 'allow-same-origin', title: label || 'Προεπισκόπηση' });
+  const frame = el('iframe', { title: label || 'Προεπισκόπηση' });
   const wrap = el('div', { class: 'frame-wrap', style: 'height:76vh' }, [frame]);
-  modal(label || 'Προεπισκόπηση', [wrap], [{ label: 'Κλείσιμο', value: true, kind: 'primary' }])
-    .then(() => URL.revokeObjectURL(url));
+  modal(label || 'Προεπισκόπηση', [wrap], [{ label: 'Κλείσιμο', value: true, kind: 'primary' }]);
+  setTimeout(() => writeIntoFrame(frame, html), 0);
 }
 
 /* ── η οθόνη ───────────────────────────────────────────────────────── */
@@ -2361,17 +2386,22 @@ SCREENS.texts = (host, arg) => {
       if (!raw) throw new Error('Δεν βρέθηκε η σελίδα.');
       const withEdits = CORE.refill(raw, valuesFor(STORE.local, 'el', ''));
       const html = await inlineForPreview(withEdits, '');
-      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-      const f = el('iframe', { src: url, sandbox: 'allow-same-origin', title: 'Η σελίδα σας' });
-      f.addEventListener('load', () => {
-        URL.revokeObjectURL(url);
-        frame = f;
-        wireFrame(f, () => editing, afterEdit);
-        paint();
-        if (arg.focus) { focusInFrame(f, arg.focus); arg.focus = null; }
-      });
+      const f = el('iframe', { title: 'Η σελίδα σας' });
       wrap.innerHTML = '';
-      wrap.appendChild(f);
+      wrap.appendChild(f);                 // πρώτα στη σελίδα, μετά γράφουμε
+      const doc = writeIntoFrame(f, html);
+      if (!doc) {
+        wrap.innerHTML = '';
+        wrap.appendChild(el('div', { class: 'note bad', style: 'margin:16px',
+          text: 'Ο browser σας δεν επιτρέπει την προεπισκόπηση. Χρησιμοποιήστε τη λίστα '
+              + '«Όλα τα κείμενα της σελίδας» πιο κάτω — κάνει ακριβώς την ίδια δουλειά.' }));
+        renderList(); renderChanged();
+        return;
+      }
+      frame = f;
+      wireFrame(f, () => editing, afterEdit);
+      paint();
+      if (arg.focus) { focusInFrame(f, arg.focus); arg.focus = null; }
     } catch (e) {
       wrap.innerHTML = '';
       wrap.appendChild(el('div', { class: 'note bad', style: 'margin:16px',
