@@ -523,10 +523,24 @@ function toast(msg, opts) {
 }
 
 /* ── παράθυρο ερώτησης / φόρμας ───────────────────────────────────── */
+/* Τα ανοιχτά παράθυρα, ώστε να κλείνουν από οπουδήποτε (και από μέσα
+   από το πλαίσιο προεπισκόπησης, που έχει δικό του πληκτρολόγιο). */
+const OPEN_MODALS = [];
+function closeTopModal() {
+  const f = OPEN_MODALS.pop();
+  if (f) { f(null); return true; }
+  return false;
+}
+
 function modal(title, bodyNodes, buttons) {
   return new Promise(resolve => {
     let done = false;
-    const finish = v => { if (done) return; done = true; wrap.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+    const finish = v => {
+      if (done) return;
+      done = true;
+      const i = OPEN_MODALS.indexOf(finish); if (i >= 0) OPEN_MODALS.splice(i, 1);
+      wrap.remove(); document.removeEventListener('keydown', onKey); resolve(v);
+    };
     const foot = el('div', { class: 'foot' });
     (buttons || [{ label: 'Εντάξει', value: true, kind: 'primary' }]).forEach(b => {
       foot.appendChild(el('button', {
@@ -536,12 +550,20 @@ function modal(title, bodyNodes, buttons) {
     });
     const box = el('div', { class: 'box' },
       [el('h2', { text: title })].concat([].concat(bodyNodes || [])).concat([foot]));
-    const wrap = el('div', { class: 'modal', onclick: e => { if (e.target === wrap) finish(null); } }, [box]);
+    const wrap = el('div', { class: 'modal', tabindex: '-1',
+      onclick: e => { if (e.target === wrap) finish(null); } }, [box]);
     const onKey = e => { if (e.key === 'Escape') finish(null); };
     document.addEventListener('keydown', onKey);
+    wrap.addEventListener('keydown', onKey);
+    // Το παράθυρο μπορεί να άνοιξε από κλικ μέσα στο πλαίσιο προεπισκόπησης.
+    // Εκεί το πληκτρολόγιο «ανήκει» στο πλαίσιο, οπότε το Escape δεν θα
+    // έφτανε ποτέ εδώ — γι' αυτό κρατάμε και μια καθολική λαβή.
+    OPEN_MODALS.push(finish);
+    const done0 = finish;
     $('#modals').appendChild(wrap);
     const first = box.querySelector('input, textarea, select, button');
-    if (first) setTimeout(() => first.focus(), 40);
+    (first || wrap).focus();
+    if (first) setTimeout(() => { try { first.focus(); } catch (e) {} }, 40);
   });
 }
 
@@ -1776,7 +1798,7 @@ function searchAll(q) {
     if (CORE.fold(cur).indexOf(q) === -1) continue;
     if (seen.has(key)) continue; seen.add(key);
     out.push({ label: plainText(cur).slice(0, 70) || '(κενό)', where: whereOf(key),
-               go: () => go('texts', { focus: key }) });
+               go: () => go('texts', { focus: key, mode: 'frame' }) });
   }
   for (const kind of ['news', 'blog']) {
     for (const a of STORE.articles(kind)) {
@@ -2227,7 +2249,13 @@ const PREVIEW_CSS = `
   [data-focus] { background: rgba(196,103,58,.2); outline: 3px solid #C4673A; }
   .reveal { opacity: 1 !important; transform: none !important; }
   .site-notice { display: none; }
-  a { pointer-events: none; }
+  /* Οι σύνδεσμοι δεν πρέπει να σε πετάνε σε άλλη σελίδα — αυτό το κρατάει ο
+     κώδικας (preventDefault), ΟΧΙ το CSS. Ένα pointer-events:none εδώ θα
+     έκανε αδύνατη και την επεξεργασία τους. */
+  a { cursor: pointer; }
+  /* Ό,τι είναι επεξεργάσιμο πρέπει να φτάνει το κλικ, ακόμη κι αν το σχέδιο
+     το έχει βάλει κάτω από κάτι άλλο ή το κρύβει σε υπομενού. */
+  [data-t], [data-i] { pointer-events: auto !important; position: relative; z-index: 2; }
   #editHint { position: fixed; left: 0; right: 0; top: 0; z-index: 99; background: #231D16; color: #F7F3EC;
     font: 600 14px/1.4 system-ui; padding: 9px 14px; text-align: center; }
   body { padding-top: 38px !important; }
@@ -2261,49 +2289,155 @@ function openPreview(html, label) {
 }
 
 /* ── η οθόνη ───────────────────────────────────────────────────────── */
+/* Δύο τρόποι για το ίδιο πράγμα:
+   «Πάνω στη σελίδα» δείχνει πού βρίσκεται το κάθε κείμενο, αλλά εξαρτάται
+   από το σχέδιο — ένα κείμενο κρυμμένο σε υπομενού δεν πατιέται.
+   «Λίστα» τα δείχνει όλα, πάντα. Είναι η σίγουρη διαδρομή. */
 SCREENS.texts = (host, arg) => {
   arg = arg || {};
   let page = arg.page || (arg.focus ? (pagesForKey(arg.focus)[0] || 'index') : 'index');
+  let mode = arg.mode || 'list';
+  let pageHtml = null;
 
   host.appendChild(el('h1', { text: 'Κείμενα' }));
   host.appendChild(el('p', { class: 'muted', style: 'margin:6px 0 14px',
-    text: 'Πατήστε πάνω σε οποιοδήποτε κείμενο ή φωτογραφία της σελίδας για να το αλλάξετε.' }));
+    text: 'Διαλέξτε σελίδα και αλλάξτε όποιο κείμενο θέλετε.' }));
 
   const sel = el('select', { 'aria-label': 'Σελίδα' });
   for (const p of PAGES) sel.appendChild(el('option', { value: p, text: PAGE_NAMES[p] || p, selected: p === page || null }));
 
-  const frameWrap = el('div', { class: 'frame-wrap' });
+  const tabList = el('button', { class: 'btn sm', type: 'button', text: 'Λίστα' });
+  const tabFrame = el('button', { class: 'btn sm', type: 'button', text: 'Πάνω στη σελίδα' });
+  const paintTabs = () => {
+    tabList.className = 'btn sm ' + (mode === 'list' ? 'primary' : 'ghost');
+    tabFrame.className = 'btn sm ' + (mode === 'frame' ? 'primary' : 'ghost');
+  };
+  tabList.addEventListener('click', () => { mode = 'list'; paintTabs(); render(); });
+  tabFrame.addEventListener('click', () => { mode = 'frame'; paintTabs(); render(); });
+  paintTabs();
+
+  const body = el('div');
   const changedBox = el('div');
 
-  const load = async () => {
-    frameWrap.innerHTML = '';
-    frameWrap.appendChild(el('div', { class: 'center muted', style: 'padding:40px', text: 'Φορτώνω τη σελίδα…' }));
+  sel.addEventListener('change', () => { page = sel.value; pageHtml = null; render(); });
+
+  host.appendChild(el('div', { class: 'frame-bar' }, [
+    el('span', { class: 'small muted', text: 'Σελίδα:' }), sel,
+    el('span', { style: 'flex:1' }), tabList, tabFrame
+  ]));
+  host.appendChild(body);
+  host.appendChild(el('div', { class: 'spacer' }));
+  host.appendChild(el('p', {}, [
+    el('button', { class: 'btn ghost sm', type: 'button', text: 'Μενού, κουμπιά και υποσέλιδο →',
+      onclick: () => go('phrases') })
+  ]));
+  host.appendChild(el('div', { class: 'spacer' }));
+  host.appendChild(changedBox);
+
+  async function loadPage() {
+    if (pageHtml) return pageHtml;
+    const raw = await sitePage(pathsFor(page, 'el'));
+    if (!raw) throw new Error('Δεν βρέθηκε η σελίδα.');
+    return (pageHtml = raw);
+  }
+
+  async function render() {
+    body.innerHTML = '';
+    body.appendChild(el('p', { class: 'center muted', style: 'padding:30px', text: 'Φορτώνω…' }));
     try {
-      const path = pathsFor(page, 'el');
-      const raw = await sitePage(path);
-      if (!raw) throw new Error('Δεν βρέθηκε η σελίδα.');
-      const withEdits = CORE.refill(raw, valuesFor(STORE.local, 'el', ''));
-      const html = await inlineForPreview(withEdits, '', { hint: 'Πατήστε ένα κείμενο για να το αλλάξετε' });
-      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-      const frame = el('iframe', { src: url, sandbox: 'allow-same-origin', title: 'Προεπισκόπηση σελίδας' });
-      frame.addEventListener('load', () => {
-        URL.revokeObjectURL(url);
-        wireFrame(frame, page, load);
-        if (arg.focus) { focusInFrame(frame, arg.focus); arg.focus = null; }
-      });
-      frameWrap.innerHTML = '';
-      frameWrap.appendChild(frame);
+      const raw = await loadPage();
+      body.innerHTML = '';
+      if (mode === 'list') renderList(raw);
+      else await renderFrame(raw);
     } catch (e) {
-      frameWrap.innerHTML = '';
-      frameWrap.appendChild(el('div', { class: 'note bad', style: 'margin:16px',
+      body.innerHTML = '';
+      body.appendChild(el('div', { class: 'note bad',
         text: e instanceof DesignTooOld ? DESIGN_OLD_MSG : ('Δεν μπόρεσα να φορτώσω τη σελίδα: ' + e.message) }));
     }
     renderChanged();
-  };
+  }
 
-  sel.addEventListener('change', () => { page = sel.value; load(); });
+  /* ── Λίστα: κάθε κείμενο της σελίδας, με τη σειρά που εμφανίζεται ──── */
+  function renderList(raw) {
+    const kinds = CORE.kinds(raw);
+    const keys = Object.keys(kinds).filter(k => kinds[k] !== 'img' && k.indexOf('ui.') !== 0);
+    if (!keys.length) {
+      body.appendChild(el('div', { class: 'note info', text: 'Αυτή η σελίδα δεν έχει επεξεργάσιμα κείμενα.' }));
+      return;
+    }
+    const search = el('input', { type: 'text', placeholder: 'Αναζήτηση μέσα στη σελίδα…', autocomplete: 'off' });
+    const rows = el('div');
+    const draw = () => {
+      const q = CORE.fold(search.value.trim());
+      rows.innerHTML = '';
+      let card = null, shown = 0;
+      for (const key of keys) {
+        const kind = kinds[key];
+        const val = STORE.get('el', key);
+        const text = kind === 'l'
+          ? ((val && val.items) || []).map(plainText).join(' · ')
+          : plainText(val || '');
+        if (q && CORE.fold(text).indexOf(q) === -1) continue;
+        // κάθε επικεφαλίδα ξεκινά νέα ομάδα — έτσι η λίστα διαβάζεται σαν τη σελίδα
+        if (!q && /\.(h1|h2|h3)\.\d+$/.test(key)) {
+          card = el('div', { class: 'card' }, [el('h3', { text: text.slice(0, 70) || '(κενός τίτλος)' })]);
+          rows.appendChild(card);
+          card.appendChild(rowFor(key, kind, text, true));
+          shown++;
+          continue;
+        }
+        if (!card) { card = el('div', { class: 'card' }); rows.appendChild(card); }
+        card.appendChild(rowFor(key, kind, text, false));
+        shown++;
+      }
+      if (!shown) rows.appendChild(el('p', { class: 'muted center', style: 'padding:24px', text: 'Κανένα κείμενο δεν ταιριάζει.' }));
+    };
+    search.addEventListener('input', draw);
+    body.appendChild(el('div', { class: 'search' }, [el('span', { class: 'ico', text: '⌕' }), search]));
+    body.appendChild(rows);
+    draw();
 
-  const renderChanged = () => {
+    function rowFor(key, kind, text, isHead) {
+      const changed = STORE.isChanged('el', key);
+      const label = { t: 'Τίτλος', h: 'Παράγραφος', l: 'Λίστα' }[kind] || 'Κείμενο';
+      return el('div', { class: 'row-item' }, [
+        el('div', { class: 'main' }, [
+          el('div', { class: 'ttl', style: isHead ? 'font-weight:500;color:var(--muted);font-size:.9rem' : null,
+            text: isHead ? label : (text.slice(0, 80) || '(κενό)') }),
+          el('div', { class: 'sub' }, [
+            el('span', { text: isHead ? '' : label }),
+            changed ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'αλλαγμένο' }) : null
+          ])
+        ]),
+        el('div', { class: 'acts' }, [
+          el('button', { class: 'btn ghost sm', type: 'button', text: 'Αλλαγή',
+            onclick: () => editText(key, kind, () => { pageHtml = null; render(); }) })
+        ])
+      ]);
+    }
+  }
+
+  /* ── Πάνω στη σελίδα ────────────────────────────────────────────────── */
+  async function renderFrame(raw) {
+    const wrap = el('div', { class: 'frame-wrap' });
+    body.appendChild(el('p', { class: 'small muted', style: 'margin-bottom:10px',
+      text: 'Πατήστε ένα κείμενο για να το αλλάξετε. Αν κάποιο δεν πατιέται (π.χ. είναι σε υπομενού), '
+          + 'χρησιμοποιήστε τη «Λίστα».' }));
+    body.appendChild(wrap);
+    const withEdits = CORE.refill(raw, valuesFor(STORE.local, 'el', ''));
+    const html = await inlineForPreview(withEdits, '', { hint: 'Πατήστε ένα κείμενο για να το αλλάξετε' });
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const frame = el('iframe', { src: url, sandbox: 'allow-same-origin', title: 'Προεπισκόπηση σελίδας' });
+    frame.addEventListener('load', () => {
+      URL.revokeObjectURL(url);
+      wireFrame(frame, page, () => { pageHtml = null; render(); });
+      if (arg.focus) { focusInFrame(frame, arg.focus); arg.focus = null; }
+    });
+    wrap.appendChild(frame);
+  }
+
+  /* ── τι άλλαξε ήδη ──────────────────────────────────────────────────── */
+  function renderChanged() {
     changedBox.innerHTML = '';
     const keys = Object.keys(STORE.local.text.el || {});
     if (!keys.length) return;
@@ -2316,27 +2450,20 @@ SCREENS.texts = (host, arg) => {
         ]),
         el('div', { class: 'acts' }, [
           el('button', { class: 'btn ghost sm', type: 'button', text: 'Άνοιγμα',
-            onclick: () => { page = pagesForKey(k)[0] || page; sel.value = page; arg.focus = k; load(); } }),
+            onclick: () => { page = pagesForKey(k)[0] || page; sel.value = page; pageHtml = null; arg.focus = k; render(); } }),
           el('button', { class: 'btn quiet', type: 'button', text: 'Επαναφορά',
             onclick: () => {
               const old = STORE.local.text.el[k];
-              STORE.reset('el', k); load(); refreshBar();
-              toast('Επανήλθε στο αρχικό.', { undo: () => { STORE.local.text.el[k] = old; load(); refreshBar(); } });
+              STORE.reset('el', k); pageHtml = null; render(); refreshBar();
+              toast('Επανήλθε στο αρχικό.', { undo: () => { STORE.local.text.el[k] = old; pageHtml = null; render(); refreshBar(); } });
             } })
         ])
       ]));
     }
     changedBox.appendChild(card);
-  };
+  }
 
-  host.appendChild(el('div', { class: 'frame-bar' }, [
-    el('span', { class: 'small muted', text: 'Σελίδα:' }), sel,
-    el('button', { class: 'btn ghost sm', type: 'button', text: 'Σταθερές φράσεις', onclick: () => go('phrases') })
-  ]));
-  host.appendChild(frameWrap);
-  host.appendChild(el('div', { class: 'spacer' }));
-  host.appendChild(changedBox);
-  load();
+  render();
 };
 
 const DESIGN_OLD_MSG = 'Το σχέδιο του site είναι από παλιότερη έκδοση και η Διαχείριση δεν μπορεί '
@@ -2352,15 +2479,27 @@ function wireFrame(frame, page, reload) {
   for (const n of doc.querySelectorAll('[data-i]')) {
     if (STORE.local.images[n.getAttribute('data-i')]) n.setAttribute('data-changed', '');
   }
-  doc.addEventListener('click', e => {
+  const onClick = e => {
     e.preventDefault(); e.stopPropagation();
     let n = e.target;
     while (n && n !== doc.body && !n.getAttribute) n = n.parentNode;
-    const t = n && n.closest ? n.closest('[data-t]') : null;
-    const i = n && n.closest ? n.closest('[data-i]') : null;
+    let t = n && n.closest ? n.closest('[data-t]') : null;
+    let i = n && n.closest ? n.closest('[data-i]') : null;
+    // Αν το σχέδιο έχει βάλει κάτι μπροστά, ψάχνουμε τι υπάρχει κάτω από
+    // το δάχτυλο — αλλιώς ένα απλό <div> θα έτρωγε το κλικ.
+    if (!t && !i && doc.elementsFromPoint) {
+      for (const el of doc.elementsFromPoint(e.clientX, e.clientY)) {
+        t = el.closest && el.closest('[data-t]');
+        i = t ? null : (el.closest && el.closest('[data-i]'));
+        if (t || i) break;
+      }
+    }
     if (t) editText(t.getAttribute('data-t'), t.getAttribute('data-tt') || 't', reload);
-    else if (i) { go('photos', { focus: i.getAttribute('data-i') }); }
-  }, true);
+    else if (i) go('photos', { focus: i.getAttribute('data-i') });
+  };
+  doc.addEventListener('click', onClick, true);
+  // Escape μέσα στο πλαίσιο = κλείσιμο του παραθύρου που άνοιξε από εδώ
+  doc.addEventListener('keydown', e => { if (e.key === 'Escape') closeTopModal(); }, true);
 }
 
 function focusInFrame(frame, key) {
