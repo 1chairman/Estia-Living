@@ -1,7 +1,17 @@
 {
  "version": 1,
  "text": {
-  "el": {},
+  "el": {
+   "cohousing.s2.ul.1": {
+    "items": [
+     "21 τ.μ. ιδιωτικός χώρος ανά άτομο",
+     "Δικό σας μπάνιο, γραφείο και ντουλάπες",
+     "Κοινό σαλονάκι & κουζίνα με ένα ακόμη άτομο ή φίλο σας",
+     "<strong>Για ζευγάρια:</strong> Υπνοδωμάτιο 27 τ.μ. με διπλό κρεβάτι — ολόκληρο το διαμέρισμα (~50 τ.μ.) δικό τους"
+    ],
+    "pre": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg> "
+   }
+  },
   "en": {}
  },
  "images": {
