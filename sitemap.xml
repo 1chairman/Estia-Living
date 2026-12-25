@@ -140,4 +140,14 @@
     <xhtml:link rel="alternate" hreflang="el" href="https://estia.live/blog/i-lysi-stin-monaxia-einai-to-mazi.html"/>
     <lastmod>2026-12-25</lastmod>
   </url>
+  <url>
+    <loc>https://estia.live/blog/co-housing.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://estia.live/en/blog/co-housing.html"/>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://estia.live/en/blog/co-housing.html</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://estia.live/blog/co-housing.html"/>
+    <lastmod>2026-12-25</lastmod>
+  </url>
 </urlset>
