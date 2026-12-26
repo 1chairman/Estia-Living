@@ -83,6 +83,8 @@ a { color: inherit; }
 .btn:hover { transform: translateY(-2px); }
 .btn-primary { background: var(--terracotta); color: var(--cream); }
 .btn-primary:hover { background: var(--terracotta-dark); }
+.btn-olive { background: var(--olive); color: var(--cream); }
+.btn-olive:hover { background: #58683b; }
 .btn-ghost { border-color: var(--border); color: var(--deep); background: transparent; }
 .btn-ghost:hover { border-color: var(--terracotta); color: var(--terracotta); }
 .deep .btn-ghost, .cta-band .btn-ghost { border-color: rgba(245,240,232,0.3); color: var(--cream); }
@@ -289,6 +291,8 @@ a { color: inherit; }
     position: absolute; top: 100%; left: 1rem; right: 1rem; margin-top: 0.5rem;
     background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 0.75rem; box-shadow: 0 20px 50px rgba(30,26,20,0.14);
+    max-height: calc(100vh - 5.5rem); max-height: calc(100dvh - 5.5rem);
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   }
   .nav-links.open .nav-link { padding: 0.8rem 0.9rem; font-size: 0.95rem; }
   .nav-dd { }

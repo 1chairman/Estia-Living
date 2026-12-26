@@ -242,11 +242,16 @@ def hero(eyebrow, title_html, sub, ctas, vlabel, vsub="", vcls="", img=None, lan
     '        <div class="hero-visual reveal">' + visual + '</div>\n'
     '      </div>\n    </div>\n  </section>\n\n')
 
-def cta_band(title, text, ctas):
+QFORM = 'https://forms.gle/GFJV8KbCtgnrNN6z8'
+def qbtn(lang):
+    label = 'Συμπληρώστε το ερωτηματολόγιο' if lang == 'el' else 'Fill in our questionnaire'
+    return '<a href="' + QFORM + '" class="btn btn-olive" target="_blank" rel="noopener">' + label + '</a>'
+
+def cta_band(title, text, ctas, lang="el"):
     return ('  <section class="section cta-band">\n    <div class="wrap">\n'
     '      <h2 class="h-lg reveal">' + title + '</h2>\n'
     '      <p class="reveal">' + text + '</p>\n'
-    '      <div class="hero-cta reveal">' + ctas + '</div>\n'
+    '      <div class="hero-cta reveal">' + ctas + ' ' + qbtn(lang) + '</div>\n'
     '    </div>\n  </section>\n\n')
 
 def sechead(eyebrow, h_html, lead="", center=False, size="h-lg"):
@@ -264,7 +269,7 @@ def body_home(lang):
         H = hero('',
             'Μετά τα 60,<br><em>η ζωή ανθίζει.</em>',
             'Αυτόνομη συστέγαση για ανθρώπους άνω των 60 — ένας ιδιωτικός χώρος, μέσα σε μια μικρή, δεμένη κοινότητα ανθρώπων που ταιριάζουν μεταξύ τους.',
-            '<a href="membership.html" class="btn btn-primary">Γίνετε Μέλος</a> <a href="cohousing.html" class="btn btn-ghost">Γνωρίστε το μοντέλο</a>',
+            '<a href="membership.html" class="btn btn-primary">Γίνετε Μέλος</a> <a href="cohousing.html" class="btn btn-ghost">Γνωρίστε το μοντέλο</a> ' + qbtn(lang),
             'Το εξωτερικό του κτιρίου της ΕΣΤΙΑ', '', img='images/building-exterior.jpg', lang=lang,
             img2='images/common-building-1.jpg', vlabel2='Κοινόχρηστος χώρος υποδοχής')
         stats = [('10','Κάτοικοι ανά κοινότητα'),('55<span style="font-size:0.5em"> τ.μ.</span>','Συνολικός χώρος ανά άτομο'),
@@ -297,7 +302,7 @@ def body_home(lang):
         H = hero('',
             'After 60,<br><em>life blossoms.</em>',
             'Independent co-living for people over 60 — your own private space, inside a small, close-knit community of people who truly fit together.',
-            '<a href="membership.html" class="btn btn-primary">Become a Member</a> <a href="cohousing.html" class="btn btn-ghost">See the model</a>',
+            '<a href="membership.html" class="btn btn-primary">Become a Member</a> <a href="cohousing.html" class="btn btn-ghost">See the model</a> ' + qbtn(lang),
             'The exterior of the ESTIA building', '', img='images/building-exterior.jpg', lang=lang,
             img2='images/common-building-1.jpg', vlabel2='A welcoming shared space')
         stats = [('10','Residents per community'),('55<span style="font-size:0.5em"> m²</span>','Total space per person'),
@@ -354,7 +359,7 @@ def body_home(lang):
      '      <div class="cards">\n' + serv_html + '      </div>\n    </div>\n  </section>\n\n'
      '  <section class="section">\n    <div class="wrap">\n' + sechead(vis_eye, vis_h) +
      '      <div class="pillars">\n' + pil_html + '      </div>\n    </div>\n  </section>\n\n' +
-     cta_band(*cta))
+     cta_band(*cta, lang))
 
 def body_cohousing(lang):
     EL = lang == 'el'
@@ -446,7 +451,7 @@ def body_cohousing(lang):
 
     return (H + block(priv) + block(shared, warm=True, reverse=True) +
      '  <section class="section">\n    <div class="wrap">\n' + sechead(gal_eye, gal_h, gal_lead) + gallery +
-     '    </div>\n  </section>\n\n' + cta_band(*cta))
+     '    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def body_technology(lang):
     EL = lang == 'el'
@@ -486,7 +491,7 @@ def body_technology(lang):
     return (H + '  <section class="section warm">\n    <div class="wrap">\n' + sechead(eye, h) +
      '      <div class="cards">\n' + cards + '      </div>\n'
      '      <div class="callout reveal" style="margin-top:3rem;">' + note + '</div>\n'
-     '    </div>\n  </section>\n\n' + cta_band(*cta))
+     '    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def body_membership(lang):
     EL = lang == 'el'
@@ -543,7 +548,7 @@ def body_membership(lang):
      '          <div class="prose" style="margin-top:1.3rem;">' + pp + '</div>\n'
      '          <div class="callout reveal"><p>' + pc + '</p></div>\n        </div>\n'
      '        <div class="split-visual reveal">' + imgtag('images/ανακαίνιση 1.jpg', pvs, lang) + '</div>\n'
-     '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta))
+     '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def body_municipalities(lang):
     EL = lang == 'el'
@@ -591,7 +596,7 @@ def body_municipalities(lang):
      '        <div class="split-visual reveal">' + imgtag('images/culinary-hub.jpg', svs, lang) + '</div>\n'
      '      </div>\n    </div>\n  </section>\n\n'
      '  <section class="section warm">\n    <div class="wrap">\n' + sechead(beye, bh, center=True) +
-     '      <div class="cards">\n' + bcards + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta))
+     '      <div class="cards">\n' + bcards + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def body_expats(lang):
     EL = lang == 'el'
@@ -670,7 +675,7 @@ def body_about(lang):
         H = hero('Η Ομάδα μας','Ποιοι<br><em>Είμαστε.</em>',
             'Δύο φίλοι με μια κοινή πεποίθηση: ότι τα χρόνια μετά τα 60 πρέπει να είναι πιο ουσιαστικά.',
             '<a href="contact.html" class="btn btn-primary">Επικοινωνία</a>',
-            'Οι ιδρυτές','η ομάδα της ΕΣΤΙΑ','tall', 'images/ιδρυτές.jpg', lang)
+            'Οι ιδρυτές','η ομάδα της ΕΣΤΙΑ','', 'images/ιδρυτές.jpg', lang)
         se, sh = 'Πώς ξεκινήσαμε', 'Από μια απλή <em>διαπίστωση.</em>'
         sp = '<p>Ζούμε περισσότερο — και οφείλουμε να ζούμε καλύτερα. Τα χρόνια της μέσης ηλικίας έχουν πάρει παράταση, με τους ανθρώπους να είναι πιο δραστήριοι, γεμάτοι σχέδια, αρνούμενοι να πατήσουν φρένο στην κοινωνική και προσωπική τους ζωή. Αυτή η νέα εποχή ζητά και νέες επιλογές στον τρόπο κατοίκησης.</p>'
         svl, svs = 'Φωτογραφία','η αρχή της ιδέας'
@@ -687,7 +692,7 @@ def body_about(lang):
         H = hero('Our Team','Who<br><em>We Are.</em>',
             'Two friends with one shared belief: that the years after 60 should be more meaningful.',
             '<a href="contact.html" class="btn btn-primary">Contact</a>',
-            'The founders','the ESTIA team','tall', 'images/ιδρυτές.jpg', lang)
+            'The founders','the ESTIA team','', 'images/ιδρυτές.jpg', lang)
         se, sh = 'How we started', 'From a simple <em>realisation.</em>'
         sp = '<p>We live longer — and we owe it to ourselves to live better. Middle age has been extended: people are more active, full of plans, and refuse to put the brakes on their social and personal lives. This new era calls for new choices in how we live, too.</p>'
         svl, svs = 'Photo','the beginning of the idea'
@@ -718,7 +723,7 @@ def body_about(lang):
      '      <div class="callout reveal" style="margin-top:2.5rem;"><p>' + vnote + '</p></div>\n'
      '    </div>\n  </section>\n\n'
      '  <section class="section">\n    <div class="wrap">\n' + sechead(tye, th, center=True) +
-     '      <div class="team">\n' + members + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta))
+     '      <div class="team">\n' + members + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def body_careers(lang):
     EL = lang == 'el'
@@ -818,7 +823,7 @@ def body_careers(lang):
      '  <section class="section warm" id="positions">\n    <div class="wrap">\n' + sechead(pye, ph_h) +
      '      <div class="jobs">\n' + jobs_html + '      </div>\n'
      '      <div class="callout reveal" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
-     '    </div>\n  </section>\n\n' + cta_band(*cta))
+     '    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def post_cards(lang, kind, meta, titles):
     EL = lang == 'el'
@@ -1023,7 +1028,7 @@ def body_history(lang):
      '  <section class="section cream">\n    <div class="wrap">\n' + sechead(p4e, p4h) +
      '      <div class="proj-grid">\n' + proj_html + '      </div>\n    </div>\n  </section>\n\n'
      '  <section class="section">\n    <div class="wrap">\n' + sechead(g5e, g5h) +
-     '      <div class="prose reveal">' + g5p + '</div>\n    </div>\n  </section>\n\n' + cta_band(*cta))
+     '      <div class="prose reveal">' + g5p + '</div>\n    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 def body_research(lang):
     EL = lang == 'el'
@@ -1076,7 +1081,7 @@ def body_research(lang):
      '      <div class="prose reveal">' + s1p + '</div>\n'
      '      <div class="callout reveal">' + note + '</div>\n    </div>\n  </section>\n\n'
      '  <section class="section warm">\n    <div class="wrap">\n' + sechead(s2e, s2h) +
-     '      <div class="ref-list">\n' + refs_html + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta))
+     '      <div class="ref-list">\n' + refs_html + '      </div>\n    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
 # ======================================================= ARTICLE TEMPLATE
 # One template per language, written into news/ and blog/ so the relative
