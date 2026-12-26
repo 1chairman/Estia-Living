@@ -71,3 +71,69 @@ if (contactForm) {
     }
   });
 }
+
+// ── Vision heading: word-by-word reveal + accent colour fill ──
+(function () {
+  const h = document.querySelector('.vis-head');
+  if (!h) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const build = [];
+  h.childNodes.forEach(node => {
+    if (node.nodeType === 3) {
+      node.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (!tok.trim()) { build.push(document.createTextNode(tok)); return; }
+        const s = document.createElement('span'); s.className = 'vw'; s.textContent = tok; build.push(s);
+      });
+    } else if (node.nodeName === 'EM') {
+      const em = document.createElement('em');
+      node.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (!tok.trim()) { em.appendChild(document.createTextNode(tok)); return; }
+        const s = document.createElement('span'); s.className = 'vw acc'; s.textContent = tok; em.appendChild(s);
+      });
+      build.push(em);
+    } else {
+      build.push(node.cloneNode(true));
+    }
+  });
+  h.innerHTML = ''; build.forEach(n => h.appendChild(n));
+  const words = h.querySelectorAll('.vw');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      words.forEach((w, i) => setTimeout(() => w.classList.add('in'), i * 80));
+      setTimeout(() => h.classList.add('filled'), words.length * 80 + 200);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.4 });
+  io.observe(h);
+})();
+
+// ── Stat count-up ──
+(function () {
+  const nums = document.querySelectorAll('.stat-num');
+  if (!nums.length) return;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function run(el) {
+    const html = el.innerHTML;
+    const m = el.textContent.match(/\d[\d.]*/);
+    if (!m) return;
+    const target = parseInt(m[0].replace(/\./g, ''), 10);
+    if (isNaN(target)) return;
+    if (reduce) return;
+    const suffix = html.replace(/^\s*[\d.]+/, '');
+    const dur = 1400, t0 = performance.now();
+    function step(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      el.innerHTML = Math.round(target * ease(p)) + suffix;
+      if (p < 1) requestAnimationFrame(step); else el.innerHTML = html;
+    }
+    requestAnimationFrame(step);
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  nums.forEach(n => io.observe(n));
+})();

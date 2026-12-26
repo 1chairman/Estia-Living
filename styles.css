@@ -117,10 +117,12 @@ a { color: inherit; }
   font-size: 0.82rem; font-weight: 400; letter-spacing: 0.02em;
   color: var(--mid); text-decoration: none; white-space: nowrap;
   padding: 0.5rem 0.5rem; border-radius: 6px;
-  transition: color .2s, background .2s;
+  transition: color .2s, background .2s; position: relative;
 }
 .nav-link:hover { color: var(--terracotta); }
 .nav-link.active { color: var(--deep); font-weight: 500; }
+.nav-link::after { content: ""; position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.08rem; height: 2px; background: var(--terracotta); border-radius: 2px; transform: scaleX(0); transform-origin: left center; opacity: 0; transition: transform .25s ease, opacity .25s ease; }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); opacity: 1; }
 
 .nav-chev { width: 13px; height: 13px; transition: transform .25s; }
 .nav-dd { position: relative; }
@@ -212,6 +214,11 @@ a { color: inherit; }
    ============================================================ */
 .sec-head { max-width: 640px; margin-bottom: 3.5rem; }
 .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+.vis-head .vw { display: inline-block; opacity: 0; transform: translateY(0.5em); transition: opacity .5s ease, transform .55s cubic-bezier(.2,.75,.2,1); }
+.vis-head .vw.in { opacity: 1; transform: none; }
+.vis-head .vw.acc { color: var(--deep); transition: opacity .5s ease, transform .55s cubic-bezier(.2,.75,.2,1), color .6s ease; }
+.vis-head.filled .vw.acc { color: var(--terracotta); }
+@media (prefers-reduced-motion: reduce) { .vis-head .vw { opacity: 1 !important; transform: none !important; } .vis-head .vw.acc { color: var(--terracotta); } }
 
 /* ── SPLIT (image + text) ── */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }

@@ -254,11 +254,12 @@ def cta_band(title, text, ctas, lang="el"):
     '      <div class="hero-cta reveal">' + ctas + ' ' + qbtn(lang) + '</div>\n'
     '    </div>\n  </section>\n\n')
 
-def sechead(eyebrow, h_html, lead="", center=False, size="h-lg"):
+def sechead(eyebrow, h_html, lead="", center=False, size="h-lg", hclass=""):
     c = " center" if center else ""
+    hc = (" " + hclass) if hclass else ""
     lead_html = ('<p class="lead" style="margin-top:1rem;">' + lead + '</p>') if lead else ""
     return ('      <div class="sec-head' + c + ' reveal"><p class="eyebrow">' + eyebrow +
-            '</p><h2 class="' + size + '">' + h_html + '</h2>' + lead_html + '</div>\n')
+            '</p><h2 class="' + size + hc + '">' + h_html + '</h2>' + lead_html + '</div>\n')
 
 # ============================================================ PAGE BODIES
 CURRENT = ['index.html']  # set per page so nav lang-switch points to the twin
@@ -357,7 +358,7 @@ def body_home(lang):
      '      </div>\n    </div>\n  </section>\n\n'
      '  <section class="section warm">\n    <div class="wrap">\n' + sechead(serv_eye, serv_h) +
      '      <div class="cards">\n' + serv_html + '      </div>\n    </div>\n  </section>\n\n'
-     '  <section class="section">\n    <div class="wrap">\n' + sechead(vis_eye, vis_h) +
+     '  <section class="section">\n    <div class="wrap">\n' + sechead(vis_eye, vis_h, hclass="vis-head") +
      '      <div class="pillars">\n' + pil_html + '      </div>\n    </div>\n  </section>\n\n' +
      cta_band(*cta, lang))
 
