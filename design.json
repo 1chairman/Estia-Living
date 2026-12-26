@@ -1024,7 +1024,7 @@
      "21 τ.μ. ιδιωτικός χώρος ανά άτομο",
      "Δικό σας μπάνιο, γραφείο και ντουλάπες",
      "Κοινό σαλονάκι & κουζίνα με ένα ακόμη άτομο ή φίλο σας",
-     "Για ζευγάρια: <strong>27 τ.μ.</strong> με διπλό κρεβάτι — ολόκληρο το διαμέρισμα (~50 τ.μ.) δικό τους"
+     "<span><strong>Για ζευγάρια</strong><br>27 τ.μ. με διπλό κρεβάτι — ολόκληρο το διαμέρισμα (~50 τ.μ.) δικό τους</span>"
     ],
     "pre": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg> "
    },
@@ -1520,7 +1520,7 @@
      "21 m² of private space per person",
      "Your own bathroom, study and wardrobes",
      "A shared lounge & kitchen with one other person or a friend",
-     "For couples: <strong>27 m²</strong> with a double bed — the whole apartment (~50 m²) is theirs"
+     "<span><strong>For couples</strong><br>27 m² with a double bed — the whole apartment (~50 m²) is theirs</span>"
     ],
     "pre": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg> "
    },

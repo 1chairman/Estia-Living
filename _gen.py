@@ -373,7 +373,7 @@ def body_cohousing(lang):
             '<p>Κάθε κάτοικος έχει <strong>21 τ.μ. αποκλειστικά δικά του</strong>: υπνοδωμάτιο με κρεβάτι, δικό του μπάνιο, γραφείο και ντουλάπες. Μοιράζεστε ένα άνετο σαλονάκι με καναπέ και κουζίνα με ακόμη ένα άτομο — κάποιον που ταιριάζει μαζί σας ή έναν δικό σας φίλο.</p>',
             [ '21 τ.μ. ιδιωτικός χώρος ανά άτομο','Δικό σας μπάνιο, γραφείο και ντουλάπες',
               'Κοινό σαλονάκι & κουζίνα με ένα ακόμη άτομο ή φίλο σας',
-              'Για ζευγάρια: <strong>27 τ.μ.</strong> με διπλό κρεβάτι — ολόκληρο το διαμέρισμα (~50 τ.μ.) δικό τους'],
+              '<span><strong>Για ζευγάρια</strong><br>27 τ.μ. με διπλό κρεβάτι — ολόκληρο το διαμέρισμα (~50 τ.μ.) δικό τους</span>'],
             'Ενδεικτική απεικόνιση','ιδιωτικό μπάνιο με προσβασιμότητα','images/μπάνιο 2.jpg','')
         shared = ('Κοινόχρηστοι χώροι','Η καρδιά της <em>κοινότητας.</em>',
             '<p>Στον κάτω όροφο βρίσκεται η καρδιά του σπιτιού: χώροι για να συναντιέστε, να χαλαρώνετε και να περνάτε όμορφα, όποτε το θελήσετε.</p>',
@@ -393,7 +393,7 @@ def body_cohousing(lang):
             '<p>Each resident has <strong>21 m² entirely their own</strong>: a bedroom, their own bathroom, a study and wardrobes. You share a comfortable lounge with a sofa and a kitchen with one other person — someone who fits with you, or a friend of yours.</p>',
             [ '21 m² of private space per person','Your own bathroom, study and wardrobes',
               'A shared lounge & kitchen with one other person or a friend',
-              'For couples: <strong>27 m²</strong> with a double bed — the whole apartment (~50 m²) is theirs'],
+              '<span><strong>For couples</strong><br>27 m² with a double bed — the whole apartment (~50 m²) is theirs</span>'],
             'Indicative render','private accessible bathroom','images/μπάνιο 2.jpg','')
         shared = ('Shared spaces','The heart of the <em>community.</em>',
             '<p>Downstairs is the heart of the home: spaces to meet, relax and enjoy yourself, whenever you feel like it.</p>',

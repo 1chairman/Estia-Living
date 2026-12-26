@@ -99,14 +99,20 @@ if (contactForm) {
   });
   h.innerHTML = ''; build.forEach(n => h.appendChild(n));
   const words = h.querySelectorAll('.vw');
+  let visShown = false;
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      words.forEach((w, i) => setTimeout(() => w.classList.add('in'), i * 80));
-      setTimeout(() => h.classList.add('filled'), words.length * 80 + 200);
-      io.unobserve(e.target);
+      if (e.intersectionRatio >= 0.4 && !visShown) {
+        visShown = true;
+        words.forEach((w, i) => setTimeout(() => w.classList.add('in'), i * 80));
+        setTimeout(() => h.classList.add('filled'), words.length * 80 + 200);
+      } else if (e.intersectionRatio === 0 && visShown) {
+        visShown = false;
+        words.forEach(w => w.classList.remove('in'));
+        h.classList.remove('filled');
+      }
     });
-  }, { threshold: 0.4 });
+  }, { threshold: [0, 0.4] });
   io.observe(h);
 })();
 
@@ -132,8 +138,12 @@ if (contactForm) {
     }
     requestAnimationFrame(step);
   }
+  const seen = new WeakSet();
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
-  }, { threshold: 0.5 });
+    entries.forEach(e => {
+      if (e.intersectionRatio >= 0.5 && !seen.has(e.target)) { seen.add(e.target); run(e.target); }
+      else if (e.intersectionRatio === 0) { seen.delete(e.target); }
+    });
+  }, { threshold: [0, 0.5] });
   nums.forEach(n => io.observe(n));
 })();

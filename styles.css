@@ -517,8 +517,8 @@ a.info-row:hover { color: var(--terracotta); }
 .cta-band::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(32% 58% at 86% 18%, rgba(196,103,58,0.22), transparent 70%),
-    radial-gradient(30% 54% at 8% 86%, rgba(107,123,74,0.20), transparent 72%);
+    radial-gradient(40% 55% at 88% 82%, rgba(196,103,58,0.16), transparent 72%),
+    radial-gradient(36% 52% at 8% 94%, rgba(107,123,74,0.15), transparent 74%);
 }
 @media (prefers-reduced-motion: reduce) { .hero::after { animation: none !important; } }
 @media (max-width: 760px) { .hero::after { width: 440px; height: 440px; right: -140px; opacity: 0.85; } }
