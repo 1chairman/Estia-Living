@@ -603,7 +603,7 @@ def body_expats(lang):
     if EL:
         H = hero('Για κατοίκους εξωτερικού · Μετακόμιση στην Ελλάδα','Συνταξιοδότηση στην Ελλάδα,<br><em>μια νέα αρχή, όπως σας αξίζει.</em>',
             'Ονειρεύεστε να ζήσετε τα χρόνια της σύνταξης στον ήλιο της Μεσογείου; Σας υποδεχόμαστε σε μια έτοιμη κοινότητα — και αναλαμβάνουμε όλη τη μετακόμιση, από την πρώτη απόφαση μέχρι το κλειδί του δωματίου σας.',
-            '<a href="#interest" class="btn btn-primary">Εκδήλωση Ενδιαφέροντος</a> <a href="cohousing.html" class="btn btn-ghost">Γνωρίστε το μοντέλο</a>',
+            '<a href="#interest" class="btn btn-primary">Εκδήλωση Ενδιαφέροντος</a> <a href="cohousing.html" class="btn btn-ghost">Γνωρίστε το μοντέλο</a> ' + qbtn(lang),
             'Φωτογραφία','μεσογειακό τοπίο / κοινότητα', img='images/building-exterior.jpg', lang=lang)
         wye, wh = 'Γιατί η Ελλάδα', 'Ένας τόπος <em>με πολλές προοπτικές.</em>'
         why = [(IC_GLOBE,'Μεσογειακή ζωή','Ήλιος, φύση και φαγητό που όλοι ονειρεύονται.'),
@@ -627,7 +627,7 @@ def body_expats(lang):
     else:
         H = hero('For Expats/Retirees · Relocating to Greece','Retire in Greece,<br><em>a new beginning you deserve.</em>',
             'Dreaming of spending your retirement years in the Mediterranean sun? We welcome you into a ready-made community — and we handle the whole move, from your first decision to the key to your room.',
-            '<a href="#interest" class="btn btn-primary">Register Your Interest</a> <a href="cohousing.html" class="btn btn-ghost">See the model</a>',
+            '<a href="#interest" class="btn btn-primary">Register Your Interest</a> <a href="cohousing.html" class="btn btn-ghost">See the model</a> ' + qbtn(lang),
             'Photo','Mediterranean landscape / community', img='images/building-exterior.jpg', lang=lang)
         wye, wh = 'Why Greece', 'A place <em>full of possibility.</em>'
         why = [(IC_GLOBE,'Mediterranean life','Sun, nature and food everyone dreams of.'),
