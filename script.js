@@ -123,20 +123,23 @@ if (contactForm) {
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = t => 1 - Math.pow(1 - t, 3);
   function run(el) {
-    const html = el.innerHTML;
-    const m = el.textContent.match(/\d[\d.]*/);
+    if (reduce) return;
+    if (el.__full === undefined) el.__full = el.innerHTML;   // capture the real final ONCE
+    const html = el.__full;
+    const m = html.replace(/<[^>]*>/g, '').match(/\d[\d.]*/);
     if (!m) return;
     const target = parseInt(m[0].replace(/\./g, ''), 10);
     if (isNaN(target)) return;
-    if (reduce) return;
     const suffix = html.replace(/^\s*[\d.]+/, '');
+    if (el.__raf) cancelAnimationFrame(el.__raf);            // stop any in-flight count
     const dur = 1400, t0 = performance.now();
     function step(now) {
       const p = Math.min((now - t0) / dur, 1);
       el.innerHTML = Math.round(target * ease(p)) + suffix;
-      if (p < 1) requestAnimationFrame(step); else el.innerHTML = html;
+      if (p < 1) { el.__raf = requestAnimationFrame(step); }
+      else { el.innerHTML = html; el.__raf = null; }
     }
-    requestAnimationFrame(step);
+    el.__raf = requestAnimationFrame(step);
   }
   const seen = new WeakSet();
   const io = new IntersectionObserver((entries) => {
