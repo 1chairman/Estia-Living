@@ -995,6 +995,24 @@ const PH_CARD = lang => '<div class="img-ph "><svg viewBox="0 0 24 24" fill="non
   + '<path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></svg>'
   + '<span>' + (lang === 'el' ? 'Χωρίς φωτογραφία' : 'No photo') + '</span></div>';
 
+/* Η περίληψη· αν λείπει, η αρχή του κειμένου. Ίδιος κανόνας με το
+   summary_of() στο _content.py — οι δύο πλευρές πρέπει να βγάζουν το
+   ίδιο, αλλιώς build και δημοσίευση ακυρώνουν η μία την άλλη. */
+function summaryOf(a, lang) {
+  const L = a[lang] || {};
+  const s = (L.summary || '').trim();
+  if (s) return s;
+  for (const b of (L.body || [])) {
+    if (b.type !== 'text') continue;
+    const t = String(b.value || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    if (t.length <= 120) return t;
+    const cut = t.slice(0, 120), sp = cut.lastIndexOf(' ');
+    return (sp > 60 ? cut.slice(0, sp) : cut).replace(/[ ,.;:·—-]+$/, '') + '…';
+  }
+  return '';
+}
+
 function card(a, kind, lang, prefix) {
   const L = a[lang] || {};
   const img = a.image && a.image.src
@@ -1003,9 +1021,12 @@ function card(a, kind, lang, prefix) {
     : PH_CARD(lang);
   const meta = [prettyDate(a.date, lang), L.meta].filter(Boolean).map(esc).join(' · ');
   const pin = a.pinned ? '<span class="post-pin">' + (lang === 'el' ? 'Καρφιτσωμένο' : 'Pinned') + '</span>' : '';
-  return '        <a href="' + escA(prefix + kind + '/' + a.slug + '.html') + '" class="post reveal">' + img
-    + '<div class="post-body"><p class="post-meta">' + meta + pin + '</p><h3>' + esc(L.title || '')
-    + '</h3><p>' + esc(L.summary || '') + '</p></div></a>\n';
+  // Ο σύνδεσμος είναι σχετικός και ΧΩΡΙΣ prefix: το blog/<slug>.html
+  // βρίσκεται δίπλα στο blog.html σε κάθε γλώσσα. Με '../' η αγγλική
+  // λίστα έστελνε στα ελληνικά άρθρα.
+  return '        <a href="' + escA(kind + '/' + a.slug + '.html') + '" class="post reveal">' + img
+    + '<div class="post-body"><p class="post-meta">' + meta + pin + '</p><h3>' + esc((L.title || '').trim())
+    + '</h3><p>' + esc(summaryOf(a, lang)) + '</p></div></a>\n';
 }
 
 /* Αντικαθιστά τις κάρτες μέσα στο data-list container της λίστας. */
@@ -1019,7 +1040,7 @@ function renderListPage(html, kind, lang, list) {
     if (CORE.attrOf(n, 'data-list') === kind) {
       const body = list.length
         ? '\n' + list.map(a => card(a, kind, lang, prefix)).join('') + '      '
-        : (blank !== undefined ? blank : CORE.innerOf(n, html));
+        : (blank !== undefined ? blank : '');
       edits.push([n.o1, n.c0, body]);
     }
     if (CORE.attrOf(n, 'data-empty') === kind) {

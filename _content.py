@@ -156,6 +156,21 @@ def kind_of(n, html):
     return None
 
 
+def _in_list(n):
+    """True όταν το στοιχείο βρίσκεται μέσα σε λίστα άρθρων.
+
+    Αυτά τα στοιχεία τα παράγει το περιεχόμενο, όχι το σχέδιο: αλλάζουν
+    κάθε φορά που προστίθεται ή φεύγει ένα άρθρο. Αν τα σημαδεύαμε, τα
+    κλειδιά όλων των επόμενων στοιχείων της σελίδας θα μετατοπίζονταν
+    σε κάθε νέο άρθρο, και το αποθηκευμένο περιεχόμενο θα έδειχνε αλλού."""
+    p = n.parent
+    while p is not None:
+        if p.attrs and p.attr('data-list'):
+            return True
+        p = p.parent
+    return False
+
+
 def _in_chrome(n):
     p = n.parent
     while p is not None:
@@ -202,6 +217,8 @@ def annotate(html, page):
         if 'data-t' in n.attrs or 'data-i' in n.attrs:
             continue
         if set(n.cls()) & SKIP_CLASS:
+            continue
+        if _in_list(n):
             continue
 
         if n.tag == 'img':
@@ -402,6 +419,132 @@ def refill(html, values):
                     a = a + ' alt="%s"' % _esc_attr(v['alt'])
             edits.append((n.o0, n.o1, '<%s%s>' % (n.tag, a)))
 
+    for a, b, text in sorted(edits, reverse=True):
+        html = html[:a] + text + html[b:]
+    return html
+
+
+# ──────────────────────────────────────────────── λίστες άρθρων
+# Το ίδιο HTML που παράγει και η Διαχείριση όταν δημοσιεύει. Πρέπει να
+# ταυτίζεται χαρακτήρα προς χαρακτήρα, αλλιώς κάθε build και κάθε
+# δημοσίευση θα ακύρωναν η μία την άλλη.
+
+MONTHS_EL = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου',
+             'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου']
+MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June',
+             'July', 'August', 'September', 'October', 'November', 'December']
+
+
+def pretty_date(iso, lang):
+    m = re.match(r'^(\d{4})-(\d{2})-(\d{2})', iso or '')
+    if not m:
+        return iso or ''
+    y, mo, d = m.group(1), int(m.group(2)) - 1, int(m.group(3))
+    if mo < 0 or mo > 11:
+        return iso
+    return ('%s %d, %s' % (MONTHS_EN[mo], d, y)) if lang == 'en' \
+        else ('%d %s %s' % (d, MONTHS_EL[mo], y))
+
+
+def is_live(a, now=None):
+    """Δημοσιευμένο: όχι στον κάδο, όχι πρόχειρο, και η ώρα του έχει φτάσει."""
+    if a.get('deletedAt') or a.get('status') != 'live':
+        return False
+    when = a.get('publishAt')
+    if when:
+        try:
+            t = re.sub(r'Z$', '', str(when))
+            from datetime import datetime
+            ref = now or datetime.now()
+            if datetime.fromisoformat(t) > ref:
+                return False
+        except (ValueError, TypeError):
+            pass
+    return True
+
+
+def order_articles(items):
+    """Καρφιτσωμένα πρώτα, μετά νεότερα πρώτα."""
+    return sorted(items, key=lambda a: (not a.get('pinned'),
+                                        _desc(str(a.get('date') or '')),
+                                        _desc(str(a.get('id') or ''))))
+
+
+class _desc(str):
+    """Αντίστροφη σύγκριση — για φθίνουσα ταξινόμηση μέσα σε ανιόν key."""
+    def __lt__(self, other):
+        return str.__gt__(self, other)
+    def __gt__(self, other):
+        return str.__lt__(self, other)
+
+
+def summary_of(entry, lang):
+    """Η περίληψη· αν λείπει, η αρχή του κειμένου."""
+    L = entry.get(lang) or {}
+    s = (L.get('summary') or '').strip()
+    if s:
+        return s
+    for b in (L.get('body') or []):
+        if b.get('type') != 'text':
+            continue
+        t = re.sub(r'<[^>]*>', '', str(b.get('value') or ''))
+        t = re.sub(r'\s+', ' ', t).strip()
+        if not t:
+            continue
+        if len(t) <= 120:
+            return t
+        cut = t[:120]
+        sp = cut.rfind(' ')
+        return (cut[:sp] if sp > 60 else cut).rstrip(' ,.;:·—-') + '…'
+    return ''
+
+
+PH_CARD_EL = ('<div class="img-ph "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h.01"/>'
+    '<path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/>'
+    '<path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/>'
+    '<path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></svg><span>%s</span></div>')
+
+
+def card(entry, kind, lang, asset_prefix):
+    """Μία κάρτα. Ο σύνδεσμος είναι σχετικός: blog/<slug>.html βρίσκεται
+    δίπλα στο blog.html, τόσο στα ελληνικά όσο και στα αγγλικά."""
+    L = entry.get(lang) or {}
+    img = entry.get('image') or {}
+    if img.get('src'):
+        alt = img.get('alt_el' if lang == 'el' else 'alt_en') or ''
+        pic = ('<img class="ph-img " src="%s" alt="%s" loading="lazy">'
+               % (_esc_attr(asset_prefix + img['src']), _esc_attr(alt)))
+    else:
+        pic = PH_CARD_EL % ('Χωρίς φωτογραφία' if lang == 'el' else 'No photo')
+    bits = [b for b in (pretty_date(entry.get('date'), lang), L.get('meta')) if b]
+    meta = ' · '.join(_esc_text(b) for b in bits)
+    pin = ('<span class="post-pin">%s</span>' % ('Καρφιτσωμένο' if lang == 'el' else 'Pinned')) \
+        if entry.get('pinned') else ''
+    return ('        <a href="%s" class="post reveal">%s<div class="post-body">'
+            '<p class="post-meta">%s%s</p><h3>%s</h3><p>%s</p></div></a>\n'
+            % (_esc_attr('%s/%s.html' % (kind, entry.get('slug') or '')), pic, meta, pin,
+               _esc_text((L.get('title') or '').strip()), _esc_text(summary_of(entry, lang))))
+
+
+def render_lists(html, lang, articles, asset_prefix=''):
+    """Βάζει τις κάρτες στο data-list και κρύβει το «σύντομα» όταν υπάρχουν.
+    articles: {'news': [...], 'blog': [...]} — όλα τα entries, φιλτράρονται εδώ."""
+    root, edits = parse(html), []
+    for n in walk(root):
+        kind = n.attr('data-list')
+        if kind:
+            live = order_articles([a for a in (articles.get(kind) or []) if is_live(a)])
+            body = ('\n' + ''.join(card(a, kind, lang, asset_prefix) for a in live) + '      ') \
+                if live else ''
+            edits.append((n.o1, n.c0, body))
+        kind = n.attr('data-empty')
+        if kind:
+            live = [a for a in (articles.get(kind) or []) if is_live(a)]
+            a = re.sub(r'\s+hidden\b', '', n.attrs)
+            if live:
+                a += ' hidden'
+            edits.append((n.o0, n.o1, '<%s%s>' % (n.tag, a)))
     for a, b, text in sorted(edits, reverse=True):
         html = html[:a] + text + html[b:]
     return html

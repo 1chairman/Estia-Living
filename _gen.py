@@ -826,34 +826,19 @@ def body_careers(lang):
      '      <div class="callout reveal" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
      '    </div>\n  </section>\n\n' + cta_band(*cta, lang))
 
-def post_cards(lang, kind, meta, titles):
-    EL = lang == 'el'
-    summ = '[Σύντομη περίληψη — συμπληρώνεται.]' if EL else '[Short summary — to be completed.]'
-    out = ""
-    for mt, ti in zip(meta, titles):
-        out += ('        <a href="#" class="post reveal">' + ph(kind) +
-                '<div class="post-body"><p class="post-meta">' + mt + '</p><h3>' + ti + '</h3><p>' + summ + '</p></div></a>\n')
-    return out
-
 def body_news(lang):
     EL = lang == 'el'
     if EL:
         eye, h = 'Ενημέρωση', 'Νέα<br><em>της ΕΣΤΙΑ.</em>'
         lead = 'Ανακοινώσεις, ορόσημα και εξελίξεις από την ομάδα μας.'
-        meta = ['[Ημερομηνία]','[Ημερομηνία]','[Ημερομηνία]']
-        titles = ['[Τίτλος νέου 1]','[Τίτλος νέου 2]','[Τίτλος νέου 3]']
-        kind = 'Εικόνα νέου'
-        note = 'Σύντομα τα πρώτα μας νέα. [ΣΥΜΠΛΗΡΩΝΟΝΤΑΙ οι ανακοινώσεις της εταιρίας.]'
+        note = 'Σύντομα τα πρώτα μας νέα.'
     else:
         eye, h = 'Updates', 'News<br><em>from ESTIA.</em>'
         lead = 'Announcements, milestones and developments from our team.'
-        meta = ['[Date]','[Date]','[Date]']
-        titles = ['[News title 1]','[News title 2]','[News title 3]']
-        kind = 'News image'
-        note = 'Our first news is coming soon. [Company announcements to be added.]'
+        note = 'Our first news is coming soon.'
     return ('  <section class="section" style="padding-top:4rem;">\n    <div class="wrap">\n' +
      sechead(eye, h, lead, size="h-xl") +
-     '      <div class="posts" data-list="news">\n' + post_cards(lang, kind, meta, titles) + '      </div>\n'
+     '      <div class="posts" data-list="news"></div>\n'
      '      <div class="callout reveal" data-empty="news" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
      '    </div>\n  </section>\n\n')
 
@@ -862,20 +847,14 @@ def body_blog(lang):
     if EL:
         eye, h = 'Ενημέρωση', 'Blog &<br><em>Συμβουλές.</em>'
         lead = 'Άρθρα και συμβουλές για τους κατοίκους, αλλά και για όσους αναζητούν τη ζωή σε κοινότητα.'
-        meta = ['Συμβουλές διαβίωσης','Για τις κοινότητες','Υγεία & Ευεξία']
-        titles = ['[Τίτλος άρθρου 1]','[Τίτλος άρθρου 2]','[Τίτλος άρθρου 3]']
-        kind = 'Εικόνα άρθρου'
-        note = 'Εδώ θα ανεβάσουμε τα άρθρα από τη σελίδα μας στο Facebook και νέα άρθρα. [ΣΥΜΠΛΗΡΩΝΟΝΤΑΙ τα άρθρα.]'
+        note = 'Σύντομα τα πρώτα μας άρθρα.'
     else:
         eye, h = 'Updates', 'Blog &<br><em>Tips.</em>'
         lead = 'Articles and advice for residents, and for anyone seeking life in community.'
-        meta = ['Living tips','On communities','Health & Wellbeing']
-        titles = ['[Article title 1]','[Article title 2]','[Article title 3]']
-        kind = 'Article image'
-        note = 'Here we will post the articles from our Facebook page, along with new ones. [Articles to be added.]'
+        note = 'Our first articles are coming soon.'
     return ('  <section class="section" style="padding-top:4rem;">\n    <div class="wrap">\n' +
      sechead(eye, h, lead, size="h-xl") +
-     '      <div class="posts" data-list="blog">\n' + post_cards(lang, kind, meta, titles) + '      </div>\n'
+     '      <div class="posts" data-list="blog"></div>\n'
      '      <div class="callout reveal" data-empty="blog" style="margin-top:2.5rem;"><p>' + note + '</p></div>\n'
      '    </div>\n  </section>\n\n')
 
@@ -1218,6 +1197,13 @@ def build():
             design['meta'][lang][page] = {'title': title, 'desc': desc}
 
             html = _content.refill(html, _content.values_for(content, lang, p))
+
+            # Οι κάρτες των άρθρων μπαίνουν ΤΕΛΕΥΤΑΙΕΣ, μετά τη σήμανση:
+            # έτσι δεν παίρνουν κλειδιά data-t (τα άρθρα τα επεξεργάζεται ο
+            # δικός τους επεξεργαστής) και το design.json κρατά τα αρχικά
+            # placeholders, ώστε η σελίδα να γυρίζει εκεί αν αδειάσει.
+            html = _content.render_lists(html, lang, content, p)
+
             with open(os.path.join(outdir, name), 'w', encoding='utf-8') as f:
                 f.write(html)
             print('wrote', lang, name, len(html))
