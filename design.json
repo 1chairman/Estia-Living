@@ -326,6 +326,20 @@
   "about.s5.a.2": "t",
   "about.s5.h2.1": "t",
   "about.s5.p.1": "h",
+  "accessibility.s1.h2.1": "t",
+  "accessibility.s1.h3.1": "t",
+  "accessibility.s1.h3.2": "t",
+  "accessibility.s1.h3.3": "t",
+  "accessibility.s1.h3.4": "t",
+  "accessibility.s1.h3.5": "t",
+  "accessibility.s1.p.1": "h",
+  "accessibility.s1.p.2": "h",
+  "accessibility.s1.p.3": "h",
+  "accessibility.s1.p.4": "h",
+  "accessibility.s1.p.5": "h",
+  "accessibility.s1.p.6": "h",
+  "accessibility.s1.p.7": "h",
+  "accessibility.s1.ul.1": "l",
   "blog.s1.h2.1": "t",
   "blog.s1.p.1": "h",
   "blog.s1.p.2": "h",
@@ -686,6 +700,7 @@
   "ui.foot.a.10": "t",
   "ui.foot.a.11": "t",
   "ui.foot.a.12": "t",
+  "ui.foot.a.13": "t",
   "ui.foot.a.2": "t",
   "ui.foot.a.3": "t",
   "ui.foot.a.4": "t",
@@ -741,6 +756,10 @@
     "desc": "Η ιστορία, οι αξίες και η ομάδα πίσω από την ΕΣΤΙΑ.",
     "title": "Ποιοι Είμαστε — ΕΣΤΙΑ"
    },
+   "accessibility": {
+    "desc": "Η δέσμευσή μας για έναν προσβάσιμο ιστότοπο: συμμόρφωση με WCAG 2.1 AA / EN 301 549, εργαλείο προσβασιμότητας και πώς να επικοινωνήσετε μαζί μας.",
+    "title": "Δήλωση Προσβασιμότητας — ΕΣΤΙΑ"
+   },
    "blog": {
     "desc": "Άρθρα και συμβουλές για τη ζωή σε κοινότητα και την τρίτη ηλικία.",
     "title": "Blog — ΕΣΤΙΑ"
@@ -794,6 +813,10 @@
    "about": {
     "desc": "The story, the values and the team behind ESTIA.",
     "title": "About Us — ESTIA"
+   },
+   "accessibility": {
+    "desc": "Our commitment to an accessible website: WCAG 2.1 AA / EN 301 549 conformance, an accessibility tool, and how to reach us.",
+    "title": "Accessibility Statement — ESTIA"
    },
    "blog": {
     "desc": "Articles and advice on community living and later life.",
@@ -858,7 +881,8 @@
   "blog.html",
   "contact.html",
   "history.html",
-  "research.html"
+  "research.html",
+  "accessibility.html"
  ],
  "text": {
   "el": {
@@ -890,6 +914,29 @@
    "about.s5.a.2": "Συμπληρώστε το ερωτηματολόγιο",
    "about.s5.h2.1": "Ελάτε στην ομάδα μας",
    "about.s5.p.1": "Χτίζουμε κάτι καινούργιο για την Ελλάδα. Αν μοιράζεστε το όραμά μας, θα χαρούμε να σας γνωρίσουμε.",
+   "accessibility.s1.h2.1": "Δήλωση <em>Προσβασιμότητας.</em>",
+   "accessibility.s1.h3.1": "Η δέσμευσή μας",
+   "accessibility.s1.h3.2": "Σε ποιο πρότυπο βασιζόμαστε",
+   "accessibility.s1.h3.3": "Τι περιλαμβάνει ο ιστότοπος",
+   "accessibility.s1.h3.4": "Γνωστοί περιορισμοί",
+   "accessibility.s1.h3.5": "Επικοινωνία και ανατροφοδότηση",
+   "accessibility.s1.p.1": "Προσβασιμότητα",
+   "accessibility.s1.p.2": "Θέλουμε ο ιστότοπος της ΕΣΤΙΑ να είναι εύχρηστος για όλους — ανεξάρτητα από τη συσκευή, την τεχνολογία ή τις ικανότητες του καθενός.",
+   "accessibility.s1.p.3": "Σχεδιάζουμε και συντηρούμε αυτόν τον ιστότοπο ώστε να είναι προσβάσιμος σε όσο το δυνατόν περισσότερους ανθρώπους, συμπεριλαμβανομένων ατόμων με προβλήματα όρασης, ακοής, κινητικότητας ή αντίληψης. Για εμάς η προσβασιμότητα δεν είναι διεκπεραίωση· είναι κομμάτι του σκοπού μας, αφού απευθυνόμαστε κυρίως σε ανθρώπους άνω των 60.",
+   "accessibility.s1.p.4": "Στοχεύουμε στη συμμόρφωση με τις οδηγίες <strong>WCAG 2.1, επίπεδο AA</strong>, που αποτελούν και τη βάση του ευρωπαϊκού προτύπου <strong>EN 301 549</strong>. Ελέγχουμε τις σελίδες μας με αυτοματοποιημένα εργαλεία και με δοκιμές πλοήγησης από το πληκτρολόγιο.",
+   "accessibility.s1.p.5": "Παρά τις προσπάθειές μας, ορισμένα στοιχεία ενδέχεται να μην είναι ακόμη πλήρως προσβάσιμα — για παράδειγμα περιεχόμενο που ενσωματώνεται από τρίτες υπηρεσίες. Δουλεύουμε συνεχώς για τη βελτίωσή τους.",
+   "accessibility.s1.p.6": "Αν συναντήσετε κάποιο εμπόδιο στη χρήση του ιστότοπου, θα θέλαμε πολύ να το μάθουμε. Στείλτε μας email στο <a href=\"mailto:estia.cohousing@gmail.com\">estia.cohousing@gmail.com</a>, περιγράφοντας το πρόβλημα και, αν γίνεται, τη σελίδα και τη συσκευή που χρησιμοποιείτε. Θα σας απαντήσουμε το συντομότερο δυνατό και θα κάνουμε ό,τι μπορούμε για να το διορθώσουμε.",
+   "accessibility.s1.p.7": "Τελευταία ενημέρωση: Δεκέμβριος 2026.",
+   "accessibility.s1.ul.1": {
+    "items": [
+     "Εργαλείο προσβασιμότητας σε κάθε σελίδα, με ρύθμιση μεγέθους κειμένου, λειτουργία υψηλής αντίθεσης και μείωση κίνησης.",
+     "Πλήρη πλοήγηση με το πληκτρολόγιο, με ορατή ένδειξη εστίασης και σύνδεσμο «Μετάβαση στο περιεχόμενο».",
+     "Αντιθέσεις χρωμάτων που πληρούν το επίπεδο AA.",
+     "Σεβασμό στη ρύθμιση του συστήματός σας για μειωμένη κίνηση.",
+     "Κείμενα σε καθαρή γλώσσα, με επαρκές μέγεθος και εναλλακτικό κείμενο στις εικόνες."
+    ],
+    "pre": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg> "
+   },
    "blog.s1.h2.1": "Blog &<br><em>Συμβουλές.</em>",
    "blog.s1.p.1": "Ενημέρωση",
    "blog.s1.p.2": "Άρθρα και συμβουλές για τους κατοίκους, αλλά και για όσους αναζητούν τη ζωή σε κοινότητα.",
@@ -1302,6 +1349,7 @@
    "ui.foot.a.10": "Έρευνες & Τεκμηρίωση",
    "ui.foot.a.11": "estia.cohousing@gmail.com",
    "ui.foot.a.12": "Φόρμα επικοινωνίας",
+   "ui.foot.a.13": "Προσβασιμότητα",
    "ui.foot.a.2": "Τεχνολογία",
    "ui.foot.a.3": "Γίνετε Μέλος",
    "ui.foot.a.4": "Για Δήμους",
@@ -1318,7 +1366,7 @@
    "ui.foot.p.3": "Συλλέγουμε μόνο τα στοιχεία που συμπληρώνετε στη φόρμα επικοινωνίας και τα χρησιμοποιούμε αποκλειστικά για να επικοινωνήσουμε μαζί σας. Αν θέλετε να διαγράψουμε τα στοιχεία σας, στείλτε μας email στο estia.cohousing@gmail.com και θα το κάνουμε.",
    "ui.foot.p.4": "Αυτός ο ιστότοπος δεν χρησιμοποιεί cookies.",
    "ui.foot.p.5": "© 2026 ΕΣΤΙΑ · Αθήνα · Συνεργατική Διαβίωση 60+",
-   "ui.foot.p.6": "estia.live",
+   "ui.foot.p.6": "<a href=\"accessibility.html\" data-t=\"ui.foot.a.13\" data-tt=\"t\">Προσβασιμότητα</a> · estia.live",
    "ui.nav.a.1": "Αρχική",
    "ui.nav.a.10": "Ποιοι Είμαστε",
    "ui.nav.a.11": "Ποιοι Είμαστε",
@@ -1368,6 +1416,29 @@
    "about.s5.a.2": "Fill in our questionnaire",
    "about.s5.h2.1": "Join our team",
    "about.s5.p.1": "We are building something new for Greece. If you share our vision, we would love to meet you.",
+   "accessibility.s1.h2.1": "Accessibility <em>Statement.</em>",
+   "accessibility.s1.h3.1": "Our commitment",
+   "accessibility.s1.h3.2": "The standard we follow",
+   "accessibility.s1.h3.3": "What the site includes",
+   "accessibility.s1.h3.4": "Known limitations",
+   "accessibility.s1.h3.5": "Contact and feedback",
+   "accessibility.s1.p.1": "Accessibility",
+   "accessibility.s1.p.2": "We want the ESTIA website to be usable by everyone — whatever device, technology or ability you bring to it.",
+   "accessibility.s1.p.3": "We design and maintain this website so it can be used by as many people as possible, including people with visual, hearing, motor or cognitive difficulties. For us, accessibility is not a box to tick — it is part of our purpose, since we are here above all for people over 60.",
+   "accessibility.s1.p.4": "We aim to conform with the <strong>WCAG 2.1, level AA</strong> guidelines, which are also the basis of the European standard <strong>EN 301 549</strong>. We check our pages with automated tools and with keyboard-navigation testing.",
+   "accessibility.s1.p.5": "Despite our efforts, some elements may not yet be fully accessible — for example content embedded from third-party services. We are continuously working to improve them.",
+   "accessibility.s1.p.6": "If you run into any barrier while using the site, we would really like to hear about it. Email us at <a href=\"mailto:estia.cohousing@gmail.com\">estia.cohousing@gmail.com</a>, describing the problem and, if you can, the page and device you were using. We will reply as soon as we can and do our best to fix it.",
+   "accessibility.s1.p.7": "Last updated: December 2026.",
+   "accessibility.s1.ul.1": {
+    "items": [
+     "An accessibility tool on every page, with text-size control, a high-contrast mode and reduced motion.",
+     "Full keyboard navigation, with a visible focus indicator and a “Skip to content” link.",
+     "Colour contrast that meets level AA.",
+     "Respect for your system’s reduced-motion setting.",
+     "Clear language, comfortable text sizes and alternative text on images."
+    ],
+    "pre": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg> "
+   },
    "blog.s1.h2.1": "Blog &<br><em>Tips.</em>",
    "blog.s1.p.1": "Updates",
    "blog.s1.p.2": "Articles and advice for residents, and for anyone seeking life in community.",
@@ -1780,6 +1851,7 @@
    "ui.foot.a.10": "Research & Evidence",
    "ui.foot.a.11": "estia.cohousing@gmail.com",
    "ui.foot.a.12": "Contact form",
+   "ui.foot.a.13": "Accessibility",
    "ui.foot.a.2": "Technology",
    "ui.foot.a.3": "Membership",
    "ui.foot.a.4": "For Municipalities",
@@ -1796,7 +1868,7 @@
    "ui.foot.p.3": "We collect only the details you submit through the contact form, and use them solely to get back to you. If you would like your details deleted, email us at estia.cohousing@gmail.com and we will do so.",
    "ui.foot.p.4": "This website does not use cookies.",
    "ui.foot.p.5": "© 2026 ESTIA · Athens · Senior Co-Living 60+",
-   "ui.foot.p.6": "estia.live",
+   "ui.foot.p.6": "<a href=\"accessibility.html\" data-t=\"ui.foot.a.13\" data-tt=\"t\">Accessibility</a> · estia.live",
    "ui.nav.a.1": "Home",
    "ui.nav.a.10": "About",
    "ui.nav.a.11": "About Us",

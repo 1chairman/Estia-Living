@@ -69,6 +69,7 @@ UI = {
   'f_tag':'Συνεργατική διαβίωση για ανθρώπους 60+ στην Αθήνα. Αυτονομία, κοινότητα και ποιότητα ζωής.',
   'f_explore':'Εξερεύνηση','f_company':'Η ΕΣΤΙΑ','f_contact':'Επικοινωνία',
   'f_form':'Φόρμα επικοινωνίας','f_bottom':'© 2026 ΕΣΤΙΑ · Αθήνα · Συνεργατική Διαβίωση 60+',
+  'f_accessibility':'Προσβασιμότητα',
   'f_disclaimer':'Στην ΕΣΤΙΑ οι κοινότητες δεν αποτελούν μονάδες φροντίδας ή οίκο ευγηρίας, αλλά μια σύγχρονη πρόταση διαμονής και μια σύγχρονη μορφή συγκατοίκησης σε ένα όμορφο περιβάλλον.',
   'f_cookies':'Αυτός ο ιστότοπος δεν χρησιμοποιεί cookies.',
   'f_privacy':'Συλλέγουμε μόνο τα στοιχεία που συμπληρώνετε στη φόρμα επικοινωνίας και τα χρησιμοποιούμε αποκλειστικά για να επικοινωνήσουμε μαζί σας. Αν θέλετε να διαγράψουμε τα στοιχεία σας, στείλτε μας email στο estia.cohousing@gmail.com και θα το κάνουμε.',
@@ -84,6 +85,7 @@ UI = {
   'f_tag':'Co-living for people 60+ in Athens. Autonomy, community and quality of life.',
   'f_explore':'Explore','f_company':'Company','f_contact':'Contact',
   'f_form':'Contact form','f_bottom':'© 2026 ESTIA · Athens · Senior Co-Living 60+',
+  'f_accessibility':'Accessibility',
   'f_disclaimer':'ESTIA\'s communities are not elderly-care units or nursing homes, but a modern form of accommodation and co-living in a beautiful setting.',
   'f_cookies':'This website does not use cookies.',
   'f_privacy':'We collect only the details you submit through the contact form, and use them solely to get back to you. If you would like your details deleted, email us at estia.cohousing@gmail.com and we will do so.',
@@ -99,7 +101,7 @@ def head(lang, p, title, desc):
     '  <link rel="icon" href="' + p + 'logo.svg" type="image/svg+xml">\n'
     '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">\n'
-    '  <link rel="stylesheet" href="' + p + 'styles.css?v=5">\n</head>\n\n<body>\n')
+    '  <link rel="stylesheet" href="' + p + 'styles.css?v=6">\n</head>\n\n<body>\n')
 
 # ============================================================ NAV
 def nav(lang, p, active, sub):
@@ -220,7 +222,7 @@ def footer(lang, p):
     '      </div>\n'
     '      <div class="footer-bottom">\n'
     '        <p>' + U['f_bottom'] + '</p>\n'
-    '        <p>estia.live</p>\n'
+    '        <p><a href="accessibility.html">' + U['f_accessibility'] + '</a> · estia.live</p>\n'
     '      </div>\n    </div>\n  </footer>\n\n'
     '  <script src="' + p + 'script.js"></script>\n</body>\n\n</html>\n')
 
@@ -1084,7 +1086,7 @@ def article_head(lang, p, kind):
     '  <link rel="icon" href="' + p + 'logo.svg" type="image/svg+xml">\n'
     '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">\n'
-    '  <link rel="stylesheet" href="' + p + 'styles.css?v=5">\n</head>\n\n<body>\n')
+    '  <link rel="stylesheet" href="' + p + 'styles.css?v=6">\n</head>\n\n<body>\n')
 
 
 def article_template(lang, kind):
@@ -1112,6 +1114,64 @@ def article_template(lang, kind):
              '    </div>\n  </section>\n\n')
     html += footer(lang, p)
     return html
+
+
+def body_accessibility(lang):
+    EL = lang == 'el'
+    if EL:
+        head_block = sechead('Προσβασιμότητα', 'Δήλωση <em>Προσβασιμότητας.</em>',
+            'Θέλουμε ο ιστότοπος της ΕΣΤΙΑ να είναι εύχρηστος για όλους — ανεξάρτητα από τη συσκευή, την τεχνολογία ή τις ικανότητες του καθενός.')
+        feats = ''.join([
+          tick('Εργαλείο προσβασιμότητας σε κάθε σελίδα, με ρύθμιση μεγέθους κειμένου, λειτουργία υψηλής αντίθεσης και μείωση κίνησης.'),
+          tick('Πλήρη πλοήγηση με το πληκτρολόγιο, με ορατή ένδειξη εστίασης και σύνδεσμο «Μετάβαση στο περιεχόμενο».'),
+          tick('Αντιθέσεις χρωμάτων που πληρούν το επίπεδο AA.'),
+          tick('Σεβασμό στη ρύθμιση του συστήματός σας για μειωμένη κίνηση.'),
+          tick('Κείμενα σε καθαρή γλώσσα, με επαρκές μέγεθος και εναλλακτικό κείμενο στις εικόνες.'),
+        ])
+        body = ('      <div class="prose reveal">\n'
+          '<h3>Η δέσμευσή μας</h3>'
+          '<p>Σχεδιάζουμε και συντηρούμε αυτόν τον ιστότοπο ώστε να είναι προσβάσιμος σε όσο το δυνατόν περισσότερους ανθρώπους, συμπεριλαμβανομένων ατόμων με προβλήματα όρασης, ακοής, κινητικότητας ή αντίληψης. Για εμάς η προσβασιμότητα δεν είναι διεκπεραίωση· είναι κομμάτι του σκοπού μας, αφού απευθυνόμαστε κυρίως σε ανθρώπους άνω των 60.</p>'
+          '<h3>Σε ποιο πρότυπο βασιζόμαστε</h3>'
+          '<p>Στοχεύουμε στη συμμόρφωση με τις οδηγίες <strong>WCAG 2.1, επίπεδο AA</strong>, που αποτελούν και τη βάση του ευρωπαϊκού προτύπου <strong>EN 301 549</strong>. Ελέγχουμε τις σελίδες μας με αυτοματοποιημένα εργαλεία και με δοκιμές πλοήγησης από το πληκτρολόγιο.</p>'
+          '<h3>Τι περιλαμβάνει ο ιστότοπος</h3>'
+          '</div>\n'
+          '      <ul class="ticks reveal">' + feats + '</ul>\n'
+          '      <div class="prose reveal" style="margin-top:2.5rem;">\n'
+          '<h3>Γνωστοί περιορισμοί</h3>'
+          '<p>Παρά τις προσπάθειές μας, ορισμένα στοιχεία ενδέχεται να μην είναι ακόμη πλήρως προσβάσιμα — για παράδειγμα περιεχόμενο που ενσωματώνεται από τρίτες υπηρεσίες. Δουλεύουμε συνεχώς για τη βελτίωσή τους.</p>'
+          '<h3>Επικοινωνία και ανατροφοδότηση</h3>'
+          '<p>Αν συναντήσετε κάποιο εμπόδιο στη χρήση του ιστότοπου, θα θέλαμε πολύ να το μάθουμε. Στείλτε μας email στο <a href="mailto:estia.cohousing@gmail.com">estia.cohousing@gmail.com</a>, περιγράφοντας το πρόβλημα και, αν γίνεται, τη σελίδα και τη συσκευή που χρησιμοποιείτε. Θα σας απαντήσουμε το συντομότερο δυνατό και θα κάνουμε ό,τι μπορούμε για να το διορθώσουμε.</p>'
+          '<p style="color:var(--muted);font-size:0.92rem;margin-top:2rem;">Τελευταία ενημέρωση: Δεκέμβριος 2026.</p>'
+          '</div>\n')
+    else:
+        head_block = sechead('Accessibility', 'Accessibility <em>Statement.</em>',
+            'We want the ESTIA website to be usable by everyone — whatever device, technology or ability you bring to it.')
+        feats = ''.join([
+          tick('An accessibility tool on every page, with text-size control, a high-contrast mode and reduced motion.'),
+          tick('Full keyboard navigation, with a visible focus indicator and a “Skip to content” link.'),
+          tick('Colour contrast that meets level AA.'),
+          tick('Respect for your system’s reduced-motion setting.'),
+          tick('Clear language, comfortable text sizes and alternative text on images.'),
+        ])
+        body = ('      <div class="prose reveal">\n'
+          '<h3>Our commitment</h3>'
+          '<p>We design and maintain this website so it can be used by as many people as possible, including people with visual, hearing, motor or cognitive difficulties. For us, accessibility is not a box to tick — it is part of our purpose, since we are here above all for people over 60.</p>'
+          '<h3>The standard we follow</h3>'
+          '<p>We aim to conform with the <strong>WCAG 2.1, level AA</strong> guidelines, which are also the basis of the European standard <strong>EN 301 549</strong>. We check our pages with automated tools and with keyboard-navigation testing.</p>'
+          '<h3>What the site includes</h3>'
+          '</div>\n'
+          '      <ul class="ticks reveal">' + feats + '</ul>\n'
+          '      <div class="prose reveal" style="margin-top:2.5rem;">\n'
+          '<h3>Known limitations</h3>'
+          '<p>Despite our efforts, some elements may not yet be fully accessible — for example content embedded from third-party services. We are continuously working to improve them.</p>'
+          '<h3>Contact and feedback</h3>'
+          '<p>If you run into any barrier while using the site, we would really like to hear about it. Email us at <a href="mailto:estia.cohousing@gmail.com">estia.cohousing@gmail.com</a>, describing the problem and, if you can, the page and device you were using. We will reply as soon as we can and do our best to fix it.</p>'
+          '<p style="color:var(--muted);font-size:0.92rem;margin-top:2rem;">Last updated: December 2026.</p>'
+          '</div>\n')
+    return ('  <section class="section" style="padding-top:4rem;">\n'
+            '    <div class="wrap" style="max-width:820px;">\n'
+            + head_block + body +
+            '    </div>\n  </section>\n\n')
 
 
 # ============================================================ PAGE REGISTRY
@@ -1155,6 +1215,9 @@ PAGES = [
  ('research.html','cohousing','research', body_research,
   {'el':('Έρευνες & Τεκμηρίωση — ΕΣΤΙΑ','Τι δείχνουν οι διεθνείς επιστημονικές μελέτες για το Senior Cohousing, με τις πηγές.'),
    'en':('Research & Evidence — ESTIA','What the international scientific studies show about Senior Cohousing, with the sources.')}),
+ ('accessibility.html','','', body_accessibility,
+  {'el':('Δήλωση Προσβασιμότητας — ΕΣΤΙΑ','Η δέσμευσή μας για έναν προσβάσιμο ιστότοπο: συμμόρφωση με WCAG 2.1 AA / EN 301 549, εργαλείο προσβασιμότητας και πώς να επικοινωνήσετε μαζί μας.'),
+   'en':('Accessibility Statement — ESTIA','Our commitment to an accessible website: WCAG 2.1 AA / EN 301 549 conformance, an accessibility tool, and how to reach us.')}),
 ]
 
 # ============================================================ BUILD

@@ -70,7 +70,7 @@ a { color: inherit; }
 
 .prose { font-size: 1.02rem; line-height: 1.9; color: var(--mid); max-width: 68ch; }
 .prose p + p { margin-top: 1.25rem; }
-.prose strong { color: var(--terracotta); font-weight: 500; }
+.prose strong { color: var(--terracotta-dark); font-weight: 600; }
 
 /* ── BUTTONS ── */
 .btn {
