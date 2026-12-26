@@ -123,7 +123,7 @@ if (contactForm) {
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = t => 1 - Math.pow(1 - t, 3);
   function run(el) {
-    if (reduce) return;
+    if (reduce || document.documentElement.classList.contains('a11y-nomotion')) return;
     if (el.__full === undefined) el.__full = el.innerHTML;   // capture the real final ONCE
     const html = el.__full;
     const m = html.replace(/<[^>]*>/g, '').match(/\d[\d.]*/);
@@ -149,4 +149,103 @@ if (contactForm) {
     });
   }, { threshold: [0, 0.5] });
   nums.forEach(n => io.observe(n));
+})();
+
+/* ── Accessibility: skip link, language labels, toolbar ── */
+(function () {
+  var root = document.documentElement;
+  var isEN = (root.lang || 'el').toLowerCase().indexOf('en') === 0;
+
+  // skip link + main target
+  var main = document.querySelector('main') || document.querySelector('.hero') || document.querySelector('header + *') || document.querySelector('section');
+  if (main && !document.querySelector('.skip-link')) {
+    if (!main.id) main.id = 'main-content';
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+    var sl = document.createElement('a');
+    sl.className = 'skip-link';
+    sl.href = '#' + main.id;
+    sl.textContent = isEN ? 'Skip to content' : 'Μετάβαση στο περιεχόμενο';
+    document.body.insertBefore(sl, document.body.firstChild);
+  }
+
+  // label-in-name fix for language switch
+  document.querySelectorAll('.lang-switch a[aria-label]').forEach(function (a) {
+    var t = (a.textContent || '').trim();
+    if (t && a.getAttribute('aria-label').indexOf(t) === -1) {
+      a.setAttribute('aria-label', t + ' — ' + a.getAttribute('aria-label'));
+    }
+    if (a.classList.contains('active')) a.setAttribute('aria-current', 'true');
+  });
+
+  var T = isEN
+    ? { title:'Accessibility', size:'Text size', hc:'High contrast', rm:'Reduce motion', reset:'Reset', open:'Accessibility options', on:'On', off:'Off' }
+    : { title:'Προσβασιμότητα', size:'Μέγεθος κειμένου', hc:'Υψηλή αντίθεση', rm:'Μείωση κίνησης', reset:'Επαναφορά', open:'Επιλογές προσβασιμότητας', on:'Ναι', off:'Όχι' };
+
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="1.7"/><path d="M4 7.5h16"/><path d="M9 7.5v4l-1.6 6M15 7.5v4l1.6 6M9.4 11.5h5.2"/></svg>';
+
+  var fab = document.createElement('button');
+  fab.className = 'a11y-fab';
+  fab.type = 'button';
+  fab.setAttribute('aria-label', T.open);
+  fab.setAttribute('aria-expanded', 'false');
+  fab.innerHTML = ICON;
+
+  var panel = document.createElement('div');
+  panel.className = 'a11y-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', T.title);
+  panel.innerHTML =
+    '<h2>' + T.title + '</h2>' +
+    '<div class="a11y-group"><span>' + T.size + '</span><div class="a11y-btns">' +
+      '<button type="button" data-ts="0" aria-pressed="true">A</button>' +
+      '<button type="button" data-ts="1" aria-pressed="false">A+</button>' +
+      '<button type="button" data-ts="2" aria-pressed="false">A++</button></div></div>' +
+    '<div class="a11y-group"><button type="button" class="a11y-toggle" data-hc aria-pressed="false">' + T.hc + ' <span data-state>' + T.off + '</span></button></div>' +
+    '<div class="a11y-group"><button type="button" class="a11y-toggle" data-rm aria-pressed="false">' + T.rm + ' <span data-state>' + T.off + '</span></button></div>' +
+    '<button type="button" class="a11y-reset">' + T.reset + '</button>';
+
+  document.body.appendChild(fab);
+  document.body.appendChild(panel);
+
+  var SIZES = ['100%', '112.5%', '125%'];
+  var st = { ts: 0, hc: false, rm: false };
+  try { Object.assign(st, JSON.parse(localStorage.getItem('estia-a11y') || '{}')); } catch (e) {}
+  function save() { try { localStorage.setItem('estia-a11y', JSON.stringify(st)); } catch (e) {} }
+
+  function apply() {
+    root.style.fontSize = SIZES[st.ts] || '100%';
+    root.classList.toggle('a11y-hc', !!st.hc);
+    root.classList.toggle('a11y-nomotion', !!st.rm);
+    panel.querySelectorAll('[data-ts]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.getAttribute('data-ts') === st.ts));
+    });
+    var hcBtn = panel.querySelector('[data-hc]');
+    hcBtn.setAttribute('aria-pressed', String(!!st.hc));
+    hcBtn.querySelector('[data-state]').textContent = st.hc ? T.on : T.off;
+    var rmBtn = panel.querySelector('[data-rm]');
+    rmBtn.setAttribute('aria-pressed', String(!!st.rm));
+    rmBtn.querySelector('[data-state]').textContent = st.rm ? T.on : T.off;
+  }
+  apply();
+
+  function togglePanel(open) {
+    var o = (open === undefined) ? !panel.classList.contains('open') : open;
+    panel.classList.toggle('open', o);
+    fab.setAttribute('aria-expanded', String(o));
+    if (o) { var f = panel.querySelector('button'); if (f) f.focus(); }
+  }
+
+  fab.addEventListener('click', function () { togglePanel(); });
+  panel.querySelectorAll('[data-ts]').forEach(function (b) {
+    b.addEventListener('click', function () { st.ts = +b.getAttribute('data-ts'); apply(); save(); });
+  });
+  panel.querySelector('[data-hc]').addEventListener('click', function () { st.hc = !st.hc; apply(); save(); });
+  panel.querySelector('[data-rm]').addEventListener('click', function () { st.rm = !st.rm; apply(); save(); });
+  panel.querySelector('.a11y-reset').addEventListener('click', function () { st.ts = 0; st.hc = false; st.rm = false; apply(); save(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && panel.classList.contains('open')) { togglePanel(false); fab.focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== fab && !fab.contains(e.target)) togglePanel(false);
+  });
 })();
