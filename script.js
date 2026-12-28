@@ -126,7 +126,9 @@ if (contactForm) {
     if (reduce || document.documentElement.classList.contains('a11y-nomotion')) return;
     if (el.__full === undefined) el.__full = el.innerHTML;   // capture the real final ONCE
     const html = el.__full;
-    const m = html.replace(/<[^>]*>/g, '').match(/\d[\d.]*/);
+    const plain = html.replace(/<[^>]*>/g, '');
+    if (/\d\s*[–-]\s*\d/.test(plain)) { el.innerHTML = html; return; }   // ranges (e.g. 8–12) don't count up
+    const m = plain.match(/\d[\d.]*/);
     if (!m) return;
     const target = parseInt(m[0].replace(/\./g, ''), 10);
     if (isNaN(target)) return;

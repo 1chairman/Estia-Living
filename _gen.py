@@ -275,7 +275,7 @@ def body_home(lang):
             '<a href="membership.html" class="btn btn-primary">Γίνετε Μέλος</a> <a href="cohousing.html" class="btn btn-ghost">Γνωρίστε το μοντέλο</a> ' + qbtn(lang),
             'Το εξωτερικό του κτιρίου της ΕΣΤΙΑ', '', img='images/building-exterior.jpg', lang=lang,
             img2='images/common-building-1.jpg', vlabel2='Κοινόχρηστος χώρος υποδοχής')
-        stats = [('10','Κάτοικοι ανά κοινότητα'),('55<span style="font-size:0.5em"> τ.μ.</span>','Συνολικός χώρος ανά άτομο'),
+        stats = [('8–12','Κάτοικοι ανά κοινότητα'),('40–60<span style="font-size:0.5em"> τ.μ.</span>','Συνολικός χώρος ανά άτομο'),
                  ('50+','Χρόνια cohousing διεθνώς'),('100%','All-inclusive μηνιαία συνδρομή')]
         mission_eye, mission_h = 'Η Αποστολή μας', 'Η μοναξιά δεν είναι <em>αναπόφευκτη.</em>'
         mission_p = ('<p>Η έλλειψη ποιοτικών σπιτιών σε ωραία τοποθεσία, η δύσκολη πρόσβαση σε υπηρεσίες υγείας και η μοναξιά της πόλης μάς έδωσαν το κίνητρο να δράσουμε.</p>'
@@ -308,7 +308,7 @@ def body_home(lang):
             '<a href="membership.html" class="btn btn-primary">Become a Member</a> <a href="cohousing.html" class="btn btn-ghost">See the model</a> ' + qbtn(lang),
             'The exterior of the ESTIA building', '', img='images/building-exterior.jpg', lang=lang,
             img2='images/common-building-1.jpg', vlabel2='A welcoming shared space')
-        stats = [('10','Residents per community'),('55<span style="font-size:0.5em"> m²</span>','Total space per person'),
+        stats = [('8–12','Residents per community'),('40–60<span style="font-size:0.5em"> m²</span>','Total space per person'),
                  ('50+','Years of cohousing worldwide'),('100%','All-inclusive monthly fee')]
         mission_eye, mission_h = 'Our Mission', 'Loneliness is not <em>inevitable.</em>'
         mission_p = ('<p>The shortage of quality homes in beautiful locations, the difficulty of accessing healthcare, and the loneliness of city life gave us the drive to act.</p>'
